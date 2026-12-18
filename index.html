@@ -160,6 +160,7 @@
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 18px;
     margin-bottom: 56px;
+    align-items: start;
   }
   .nom-card {
     background: var(--glass);
@@ -173,17 +174,26 @@
   }
   .nom-card:hover { transform: translateY(-5px); border-color: var(--gold); }
   .nom-icon { font-size: 38px; margin-bottom: 10px; }
-  .nom-card h3 { font-size: 17px; color: var(--gold); margin-bottom: 12px; }
+  .nom-card h3 { font-size: 17px; color: var(--gold); margin-bottom: 14px; }
+  .winners-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
   .nom-winner {
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(244, 196, 48, 0.25);
     border-radius: 12px;
-    padding: 10px 12px;
+    padding: 9px 12px;
     font-size: 14px;
     font-weight: 700;
     color: #fff;
-    line-height: 1.4;
+    line-height: 1.35;
   }
   .nom-pending {
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    padding: 10px 12px;
     color: var(--muted);
     font-weight: 500;
     font-size: 13px;
@@ -221,8 +231,22 @@
     cursor: pointer;
     box-shadow: 0 4px 16px rgba(45, 138, 78, 0.5);
     transition: 0.2s;
+    display: inline-block;
   }
   .action-pill:hover { background: #36a15c; transform: translateY(-2px); }
+
+  /* Пустое состояние ленты */
+  .empty-banner {
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    border: 1px dashed rgba(144, 224, 239, 0.45);
+    border-radius: 20px;
+    padding: 28px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.5;
+  }
 
   /* Бегущие влево ленты */
   .marquee-wrap {
@@ -258,7 +282,7 @@
   .wish-body { font-size: 14px; line-height: 1.5; color: #f1f3f5; }
 
   .recipe-card {
-    width: 300px;
+    width: 310px;
     background: var(--glass);
     backdrop-filter: blur(12px);
     border: 1px solid rgba(144, 224, 239, 0.45);
@@ -271,14 +295,13 @@
   }
   .recipe-img {
     width: 100%;
-    height: 170px;
+    height: 185px;
     object-fit: cover;
     background: rgba(255,255,255,0.06);
   }
   .recipe-content { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-  .recipe-title { font-weight: 800; font-size: 16px; color: var(--ice); }
-  .recipe-author { font-size: 12px; color: var(--gold); font-weight: 600; }
-  .recipe-desc { font-size: 13px; color: var(--muted); line-height: 1.45; }
+  .recipe-author { font-size: 14px; color: var(--ice); font-weight: 800; }
+  .recipe-desc { font-size: 13.5px; color: #f1f3f5; line-height: 1.45; }
   .like-btn {
     align-self: flex-start;
     margin-top: auto;
@@ -292,50 +315,6 @@
     cursor: pointer;
   }
   .like-btn.liked { background: #e63946; border-color: #e63946; }
-
-  /* Модалка добавления рецепта */
-  .modal-bg {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    background: rgba(5, 12, 24, 0.85);
-    backdrop-filter: blur(8px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-  }
-  .modal-bg.open { display: flex; }
-  .modal-box {
-    background: #12233b;
-    border: 1px solid var(--ice);
-    border-radius: 24px;
-    padding: 26px;
-    max-width: 440px;
-    width: 100%;
-    position: relative;
-  }
-  .close-modal {
-    position: absolute;
-    top: 14px;
-    right: 16px;
-    background: none;
-    border: none;
-    color: #fff;
-    font-size: 24px;
-    cursor: pointer;
-  }
-  .field { margin-bottom: 14px; }
-  .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-  .field input, .field textarea {
-    width: 100%;
-    background: rgba(0, 0, 0, 0.3);
-    border: 1px solid rgba(255,255,255,0.2);
-    border-radius: 12px;
-    padding: 10px 12px;
-    color: #fff;
-    font-size: 14px;
-  }
 </style>
 </head>
 <body>
@@ -374,47 +353,24 @@
     <h2>💌 Пожелания на 2027 год</h2>
     <a class="action-pill" href="https://docs.google.com/forms/d/1I_y_oFucTvhU0AuAwkTz2CEczxQTTKYZzrhYq3ZmBSI/viewform" target="_blank">✍️ Написать пожелание</a>
   </div>
-  <div class="marquee-wrap">
-    <div class="marquee-track" id="wishes-track"></div>
+  <div id="wishes-container">
+    <div class="empty-banner">⏳ Загружаем пожелания коллег...</div>
   </div>
 
   <div class="section-divider"></div>
 
   <div class="section-header">
     <h2>🥗 Новогодние рецепты команды</h2>
-    <button class="action-pill" style="background:#0077b6;" id="open-recipe-modal">📸 Добавить рецепт с фото</button>
+    <a class="action-pill" style="background:#0077b6;" href="https://docs.google.com/forms/d/e/1FAIpQLSeB3rElb0YoBXW6NOUjyg1plHNpXe-ZR_-7baIQkLzDwhNKNg/viewform?usp=dialog" target="_blank">📸 Добавить рецепт с фото</a>
   </div>
-  <div class="marquee-wrap">
-    <div class="marquee-track" id="recipes-track"></div>
+  <div id="recipes-container">
+    <div class="empty-banner">🥗 Пока здесь нет добавленных рецептов. Нажмите кнопку <strong>«📸 Добавить рецепт с фото»</strong>, чтобы поделиться первым фирменным блюдом!</div>
   </div>
 </main>
 
-<div class="modal-bg" id="recipe-modal">
-  <div class="modal-box">
-    <button class="close-modal" id="close-recipe-modal">×</button>
-    <h3 style="margin-bottom:14px; color:var(--ice);">Добавить новогодний рецепт</h3>
-    <div class="field">
-      <label>Ваше ФИО</label>
-      <input type="text" id="rec-author" placeholder="Иванова Анна">
-    </div>
-    <div class="field">
-      <label>Название блюда</label>
-      <input type="text" id="rec-title" placeholder="Фирменный Оливье">
-    </div>
-    <div class="field">
-      <label>Фото готового блюда</label>
-      <input type="file" id="rec-photo" accept="image/*">
-    </div>
-    <div class="field">
-      <label>Короткий рецепт или секрет приготовления</label>
-      <textarea id="rec-desc" rows="3" placeholder="В чём главный секрет..."></textarea>
-    </div>
-    <button class="action-pill" style="width:100%; background:#0077b6;" id="save-recipe-btn">Опубликовать в галерею</button>
-  </div>
-</div>
-
 <script>
   const SHEET_ID = "1nNgKGLvxVrVU9u4OThF4udMo39xD589CvdTwCskOsZM";
+
   const NOMINATIONS = [
     { key: "Хранитель новогоднего духа", icon: "👑" },
     { key: "Приз зрительских симпатий", icon: "❤️" },
@@ -423,7 +379,6 @@
     { key: "Новогоднее чудо", icon: "🎰" }
   ];
 
-  // Умный плейлист на 5 слотов
   const PLAYLIST = [
     { file: "prazdnik.mp3", title: "Праздник к нам приходит" },
     { file: "winner1.mp3", title: "Трек победителя №1" },
@@ -474,32 +429,35 @@
 
   document.getElementById("music-next").onclick = () => playTrack(currentTrack + 1);
 
-  // Отрисовка номинаций
+  // Отрисовка номинаций (столбиком)
   let winnersMap = {};
   function renderNominations() {
     const grid = document.getElementById("noms-grid");
     grid.innerHTML = NOMINATIONS.map(n => {
-      const win = winnersMap[n.key.toLowerCase()];
+      const list = winnersMap[n.key.toLowerCase()] || [];
+      const contentHtml = list.length
+        ? `<div class="winners-stack">${list.map(person => `<div class="nom-winner">🏆 ${person}</div>`).join("")}</div>`
+        : `<div class="nom-pending">⏳ Итоги подведём 30 декабря</div>`;
+
       return `
         <div class="nom-card">
           <div class="nom-icon">${n.icon}</div>
           <h3>${n.key}</h3>
-          <div class="nom-winner ${win ? "" : "nom-pending"}">
-            ${win ? "🏆 " + win : "⏳ Итоги подведём 30 декабря"}
-          </div>
+          ${contentHtml}
         </div>
       `;
     }).join("");
   }
   renderNominations();
 
-  // Отрисовка пожеланий
-  let wishesList = [
-    { author: "Команда ВкусВилл К2", text: "Пусть 2027 год принесёт море улыбок, лёгких смен и исполнения самых заветных желаний!" }
-  ];
-
+  // Отрисовка пожеланий (только реальные из таблицы)
+  let wishesList = [];
   function renderWishes() {
-    const track = document.getElementById("wishes-track");
+    const container = document.getElementById("wishes-container");
+    if (!wishesList.length) {
+      container.innerHTML = `<div class="empty-banner">💌 Пока здесь нет пожеланий. Станьте первым — нажмите <strong>«✍️ Написать пожелание»</strong>!</div>`;
+      return;
+    }
     const items = wishesList.length < 4 ? [...wishesList, ...wishesList, ...wishesList] : wishesList;
     const html = items.map(w => `
       <div class="wish-card">
@@ -507,13 +465,59 @@
         <div class="wish-body">${w.text}</div>
       </div>
     `).join("");
-    track.innerHTML = html + html;
+    container.innerHTML = `<div class="marquee-wrap"><div class="marquee-track">${html}${html}</div></div>`;
   }
-  renderWishes();
 
-  // Загрузка из Google Таблицы (Лист 1: Пожелания, Лист "Итоги": Победители)
+  // Преобразование ссылки на файл Google Drive в прямую картинку
+  function formatDriveImg(url) {
+    if (!url) return "bg.webp";
+    const match = url.match(/(?:id=|\/d\/)([a-zA-Z0-9_-]{25,})/);
+    if (match && match[1]) {
+      return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w800`;
+    }
+    return url;
+  }
+
+  // Отрисовка рецептов (только реальные из листа "Ответы на форму (2)")
+  let recipesList = [];
+  let likedRecipes = JSON.parse(localStorage.getItem("vv_liked_2027")) || [];
+
+  function renderRecipes() {
+    const container = document.getElementById("recipes-container");
+    if (!recipesList.length) {
+      container.innerHTML = `<div class="empty-banner">🥗 Пока здесь нет добавленных рецептов. Нажмите кнопку <strong>«📸 Добавить рецепт с фото»</strong>, чтобы поделиться первым фирменным блюдом!</div>`;
+      return;
+    }
+    const items = recipesList.length < 4 ? [...recipesList, ...recipesList, ...recipesList] : recipesList;
+    const html = items.map(r => {
+      const liked = likedRecipes.includes(r.id);
+      return `
+        <div class="recipe-card">
+          <img class="recipe-img" src="${r.img}" onerror="this.src='bg.webp'" alt="Блюдо">
+          <div class="recipe-content">
+            <div class="recipe-author">👨‍🍳 ${r.author}</div>
+            <div class="recipe-desc">${r.desc}</div>
+            <button class="like-btn ${liked ? 'liked' : ''}" onclick="toggleLike('${r.id}')">
+              ${liked ? '❤️ Вкусно!' : '🤍 Вкусно!'}
+            </button>
+          </div>
+        </div>
+      `;
+    }).join("");
+    container.innerHTML = `<div class="marquee-wrap"><div class="marquee-track">${html}${html}</div></div>`;
+  }
+
+  window.toggleLike = function(id) {
+    const idx = likedRecipes.indexOf(id);
+    if (idx === -1) likedRecipes.push(id);
+    else likedRecipes.splice(idx, 1);
+    localStorage.setItem("vv_liked_2027", JSON.stringify(likedRecipes));
+    renderRecipes();
+  };
+
+  // Обработчики ответов Google Таблицы
   window.handleWishesSheet = function(res) {
-    if (!res || !res.table || !res.table.rows) return;
+    if (!res || !res.table || !res.table.rows) { renderWishes(); return; }
     const parsed = [];
     res.table.rows.forEach(r => {
       const c = r.c || [];
@@ -523,10 +527,29 @@
         parsed.push({ author: fio, text: txt });
       }
     });
-    if (parsed.length) {
-      wishesList = parsed.reverse();
-      renderWishes();
-    }
+    wishesList = parsed.reverse();
+    renderWishes();
+  };
+
+  window.handleRecipesSheet = function(res) {
+    if (!res || !res.table || !res.table.rows) { renderRecipes(); return; }
+    const parsed = [];
+    res.table.rows.forEach((r, idx) => {
+      const c = r.c || [];
+      const fio = c[1] && c[1].v ? String(c[1].v).trim() : "";
+      const desc = c[2] && c[2].v ? String(c[2].v).trim() : "";
+      const rawPhoto = c[3] && c[3].v ? String(c[3].v).trim() : "";
+      if (fio && desc && fio.toLowerCase() !== "напиши свое фио") {
+        parsed.push({
+          id: "rec_" + idx,
+          author: fio,
+          desc: desc,
+          img: formatDriveImg(rawPhoto)
+        });
+      }
+    });
+    recipesList = parsed.reverse();
+    renderRecipes();
   };
 
   window.handleResultsSheet = function(res) {
@@ -535,9 +558,11 @@
     res.table.rows.forEach(r => {
       const c = r.c || [];
       const nom = c[0] && c[0].v ? String(c[0].v).trim().toLowerCase() : "";
-      const win = c[1] && c[1].v ? String(c[1].v).trim() : "";
-      if (nom && win && nom !== "номинация") {
-        map[nom] = win;
+      const winRaw = c[1] && c[1].v ? String(c[1].v).trim() : "";
+      if (nom && winRaw && nom !== "номинация") {
+        const people = winRaw.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+        if (!map[nom]) map[nom] = [];
+        map[nom].push(...people);
       }
     });
     winnersMap = map;
@@ -546,96 +571,18 @@
 
   function loadGoogleSheets() {
     const s1 = document.createElement("script");
-    s1.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=responseHandler:handleWishesSheet`;
+    s1.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?sheet=${encodeURIComponent("Ответы на форму (1)")}&tqx=responseHandler:handleWishesSheet`;
     document.body.appendChild(s1);
 
     const s2 = document.createElement("script");
-    s2.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?sheet=${encodeURIComponent("Итоги")}&tqx=responseHandler:handleResultsSheet`;
+    s2.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?sheet=${encodeURIComponent("Ответы на форму (2)")}&tqx=responseHandler:handleRecipesSheet`;
     document.body.appendChild(s2);
+
+    const s3 = document.createElement("script");
+    s3.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?sheet=${encodeURIComponent("Итоги")}&tqx=responseHandler:handleResultsSheet`;
+    document.body.appendChild(s3);
   }
   loadGoogleSheets();
-
-  // Галерея рецептов
-  const DEFAULT_RECIPES = [
-    { id: 1, author: "Мария С.", title: "Мандариновый тирамису", desc: "Классический десерт с пропиткой из свежего мандаринового сока и корицы.", img: "bg.webp", votes: 14 },
-    { id: 2, author: "Алексей П.", title: "Оливье с запечённой индейкой", desc: "Вместо колбасы — нежное филе индейки со специями и домашний соус.", img: "bg.webp", votes: 19 },
-    { id: 3, author: "Елена К.", title: "Имбирные пряники с глазурью", desc: "Ароматное тесто с мёдом, имбирём и мускатным орехом для уютного чаепития.", img: "bg.webp", votes: 11 }
-  ];
-
-  let recipes = JSON.parse(localStorage.getItem("vv_recipes_2027")) || DEFAULT_RECIPES;
-  let likedRecipes = JSON.parse(localStorage.getItem("vv_liked_2027")) || [];
-
-  function renderRecipes() {
-    const track = document.getElementById("recipes-track");
-    const items = recipes.length < 4 ? [...recipes, ...recipes] : recipes;
-    const html = items.map(r => {
-      const liked = likedRecipes.includes(r.id);
-      return `
-        <div class="recipe-card">
-          <img class="recipe-img" src="${r.img || 'bg.webp'}" alt="${r.title}">
-          <div class="recipe-content">
-            <div class="recipe-title">${r.title}</div>
-            <div class="recipe-author">👨‍🍳 ${r.author}</div>
-            <div class="recipe-desc">${r.desc}</div>
-            <button class="like-btn ${liked ? 'liked' : ''}" onclick="toggleLike(${r.id})">
-              ${liked ? '❤️' : '🤍'} Вкусно! · ${r.votes}
-            </button>
-          </div>
-        </div>
-      `;
-    }).join("");
-    track.innerHTML = html + html;
-  }
-  renderRecipes();
-
-  window.toggleLike = function(id) {
-    const rec = recipes.find(x => x.id === id);
-    if (!rec) return;
-    const idx = likedRecipes.indexOf(id);
-    if (idx === -1) { likedRecipes.push(id); rec.votes++; }
-    else { likedRecipes.splice(idx, 1); rec.votes--; }
-    localStorage.setItem("vv_recipes_2027", JSON.stringify(recipes));
-    localStorage.setItem("vv_liked_2027", JSON.stringify(likedRecipes));
-    renderRecipes();
-  };
-
-  document.getElementById("open-recipe-modal").onclick = () => document.getElementById("recipe-modal").classList.add("open");
-  document.getElementById("close-recipe-modal").onclick = () => document.getElementById("recipe-modal").classList.remove("open");
-
-  document.getElementById("save-recipe-btn").onclick = () => {
-    const author = document.getElementById("rec-author").value.trim();
-    const title = document.getElementById("rec-title").value.trim();
-    const desc = document.getElementById("rec-desc").value.trim();
-    const fileInput = document.getElementById("rec-photo");
-
-    if (!author || !title || !desc) { alert("Пожалуйста, заполните все поля!"); return; }
-
-    const finish = (imgData) => {
-      recipes.unshift({ id: Date.now(), author, title, desc, img: imgData || "bg.webp", votes: 1 });
-      localStorage.setItem("vv_recipes_2027", JSON.stringify(recipes));
-      document.getElementById("recipe-modal").classList.remove("open");
-      renderRecipes();
-    };
-
-    if (fileInput.files && fileInput.files[0]) {
-      const reader = new FileReader();
-      reader.onload = e => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          const scale = Math.min(1, 500 / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          finish(canvas.toDataURL("image/jpeg", 0.78));
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(fileInput.files[0]);
-    } else {
-      finish(null);
-    }
-  };
 </script>
 </body>
 </html>
