@@ -300,7 +300,8 @@
     background: rgba(255,255,255,0.06);
   }
   .recipe-content { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-  .recipe-author { font-size: 14px; color: var(--ice); font-weight: 800; }
+  .recipe-author { font-size: 13px; color: var(--ice); font-weight: 700; }
+  .recipe-title { font-size: 16px; color: var(--gold); font-weight: 800; line-height: 1.3; }
   .recipe-desc { font-size: 13.5px; color: #f1f3f5; line-height: 1.45; }
   .like-btn {
     align-self: flex-start;
@@ -491,11 +492,13 @@
     const items = recipesList.length < 4 ? [...recipesList, ...recipesList, ...recipesList] : recipesList;
     const html = items.map(r => {
       const liked = likedRecipes.includes(r.id);
+      const titleHtml = r.title ? `<div class="recipe-title">🍽️ ${r.title}</div>` : "";
       return `
         <div class="recipe-card">
           <img class="recipe-img" src="${r.img}" onerror="this.src='bg.webp'" alt="Блюдо">
           <div class="recipe-content">
             <div class="recipe-author">👨‍🍳 ${r.author}</div>
+            ${titleHtml}
             <div class="recipe-desc">${r.desc}</div>
             <button class="like-btn ${liked ? 'liked' : ''}" onclick="toggleLike('${r.id}')">
               ${liked ? '❤️ Вкусно!' : '🤍 Вкусно!'}
@@ -539,10 +542,12 @@
       const fio = c[1] && c[1].v ? String(c[1].v).trim() : "";
       const desc = c[2] && c[2].v ? String(c[2].v).trim() : "";
       const rawPhoto = c[3] && c[3].v ? String(c[3].v).trim() : "";
+      const dishTitle = c[4] && c[4].v ? String(c[4].v).trim() : "";
       if (fio && desc && fio.toLowerCase() !== "напиши свое фио") {
         parsed.push({
           id: "rec_" + idx,
           author: fio,
+          title: dishTitle,
           desc: desc,
           img: formatDriveImg(rawPhoto)
         });
