@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Зимняя деревушка · Итоги 2026</title>
+<style>
+:root{--bg:#07101f;--card:rgba(10,20,38,0.82);--border:rgba(255,215,100,0.42);--green:#2d8a4e;--gold:#f4c430;--red:#e63946;--text:#f8f9fa;--muted:#e2e8f0;--r:20px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:#07101f url('bg.webp') center/cover fixed no-repeat;color:var(--text);min-height:100vh;overflow-x:hidden;position:relative}
+
+.bg-wrap{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:url('bg.webp') center/cover no-repeat}
+.bg-video{position:absolute;top:50%;left:50%;min-width:100%;min-height:100%;width:auto;height:auto;transform:translate(-50%,-50%);object-fit:cover;opacity:0;transition:opacity .8s ease}
+.bg-video.ready{opacity:1}
+.bg-vignette{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(7,16,31,0.18) 0%,rgba(7,16,31,0.75) 100%)}
+
+.admin-bar{background:linear-gradient(90deg,#b5179e,#7209b7);color:#fff;text-align:center;padding:8px;font-size:13px;font-weight:600;display:none;position:relative;z-index:25}
+.admin-bar.active{display:block}
+
+header{position:sticky;top:0;z-index:20;backdrop-filter:blur(16px);background:rgba(7,16,31,0.84);border-bottom:1px solid var(--border);padding:12px 20px}
+.nav{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.badge{background:linear-gradient(135deg,#2d8a4e,#1b5e36);border:1px solid var(--gold);padding:6px 12px;border-radius:12px;font-weight:800;font-size:14px}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:var(--card);color:#fff;padding:8px 14px;border-radius:12px;cursor:pointer;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:.2s;text-decoration:none}
+.btn:hover{background:rgba(255,255,255,0.2);border-color:var(--gold)}
+.btn-primary{background:var(--green);border-color:var(--green)}
+.btn-gold{background:var(--gold);border-color:var(--gold);color:#111}
+.btn-music.playing{border-color:var(--gold);color:var(--gold);box-shadow:0 0 16px rgba(244,196,48,0.6)}
+
+main{max-width:1180px;margin:0 auto;padding:32px 20px 80px;position:relative;z-index:10}
+.hero{text-align:center;margin-bottom:36px}
+.hero h1{font-size:clamp(28px,4.5vw,46px);text-shadow:0 4px 20px rgba(0,0,0,0.95)}
+
+.section-block{margin-bottom:64px}
+.sec-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.sec-title{font-size:24px;font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,0.95)}
+.sec-title-lg{font-size:clamp(28px,3.6vw,38px);font-weight:900;letter-spacing:0.3px;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,0.95),0 0 24px rgba(244,196,48,0.35);line-height:1.15}
+
+.sec-divider{height:1px;background:linear-gradient(90deg,transparent,rgba(255,215,100,0.45),transparent);margin:0 0 48px}
+
+.noms{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:20px}
+.ncard{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:22px;backdrop-filter:blur(14px);box-shadow:0 12px 30px rgba(0,0,0,0.5)}
+.ncard h3{font-size:19px;margin-bottom:8px;color:var(--gold)}
+.ncard p{font-size:13px;color:var(--muted);margin-bottom:14px}
+.witem{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:rgba(255,255,255,0.1);border-radius:12px;margin-bottom:8px;font-size:14px;font-weight:600}
+.empty-nom{padding:14px;border:1px dashed rgba(255,215,100,0.35);border-radius:12px;text-align:center;font-size:13px;color:var(--muted);background:rgba(0,0,0,0.2)}
+.del-btn{background:rgba(230,57,70,0.85);border:none;color:#fff;border-radius:8px;padding:3px 8px;cursor:pointer;font-size:12px}
+
+.marquee-box{overflow:hidden;width:100%;padding:10px 0;mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent)}
+.marquee-track{display:flex;gap:22px;width:max-content;animation:scrollLeft var(--dur,32s) linear infinite}
+.marquee-box:hover .marquee-track{animation-play-state:paused}
+@keyframes scrollLeft{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+.wish-card{width:340px;flex-shrink:0;background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:22px;backdrop-filter:blur(14px);display:flex;flex-direction:column;justify-content:space-between;gap:14px;box-shadow:0 10px 25px rgba(0,0,0,0.45)}
+.wish-text{font-size:16px;line-height:1.55;color:#fff;font-style:italic;white-space:normal}
+.wish-author{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;color:var(--gold);border-top:1px solid rgba(255,255,255,0.12);padding-top:10px}
+
+.rec-card{width:350px;flex-shrink:0;background:rgba(14,26,48,0.88);border:1px solid rgba(76,201,240,0.42);border-radius:var(--r);overflow:hidden;backdrop-filter:blur(14px);display:flex;flex-direction:column;box-shadow:0 12px 30px rgba(0,0,0,0.5)}
+.rec-img{width:100%;height:200px;object-fit:cover;background:rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;font-size:54px}
+.rec-body{padding:18px;display:flex;flex-direction:column;gap:8px;flex:1;white-space:normal}
+.rec-title{font-size:17px;font-weight:700;color:var(--gold)}
+.rec-meta{font-size:12px;color:var(--muted);font-weight:600}
+.rec-desc{font-size:13px;line-height:1.5;color:#f1f5f9;flex:1}
+.like-btn{align-self:flex-start;background:rgba(255,255,255,0.1);border:1px solid var(--border);color:#fff;padding:6px 12px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:600;transition:.2s}
+.like-btn.liked{background:var(--red);border-color:var(--red)}
+
+.mback{position:fixed;inset:0;background:rgba(4,10,18,0.85);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.mback.open{display:flex}
+.modal{background:#101f38;border:1px solid var(--gold);border-radius:24px;max-width:500px;width:100%;padding:24px;position:relative;max-height:90vh;overflow-y:auto}
+.mclose{position:absolute;top:14px;right:14px;background:rgba(255,255,255,0.12);border:none;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:18px}
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.fg input,.fg textarea,.fg select{width:100%;background:rgba(0,0,0,0.35);border:1px solid var(--border);border-radius:12px;padding:10px 12px;color:#fff;font-size:14px;outline:none}
+
+footer{border-top:1px solid var(--border);padding:20px;text-align:center;font-size:13px;color:var(--muted);position:relative;z-index:10;background:rgba(7,16,31,0.85);backdrop-filter:blur(10px)}
+footer a{color:var(--gold);text-decoration:underline;cursor:pointer;margin:0 10px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="bg-wrap">
+  <video id="bg-vid" class="bg-video" autoplay loop muted playsinline preload="metadata" poster="bg.webp"></video>
+  <div class="bg-vignette"></div>
+</div>
+
+<audio id="bg-audio" loop preload="none"></audio>
+
+<div id="admin-bar" class="admin-bar">
+  Режим организатора активен · Вы можете добавлять победителей номинаций и управлять контентом
+</div>
+
+<header>
+  <div class="nav">
+    <div class="brand">
+      <span class="badge">🎄 Итоги 2026</span>
+      <span style="font-size:12px;font-weight:700;letter-spacing:1px;color:var(--gold)">ЗИМНЯЯ ДЕРЕВУШКА КОМАНДЫ</span>
+    </div>
+    <div class="actions">
+      <button id="music-btn" class="btn btn-music">♫ Включить музыку</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>С наступающим 2027 годом!</h1>
+  </section>
+
+  <section class="section-block">
+    <div class="sec-head">
+      <h2 class="sec-title">🏆 Итоги номинаций</h2>
+      <button id="add-winner-btn" class="btn btn-primary hidden" onclick="openM('winner-modal')">+ Добавить победителя</button>
+    </div>
+    <div class="noms">
+      <div class="ncard">
+        <h3>👑 Хранитель новогоднего духа</h3>
+        <p>Самые активные участники всех новогодних заданий в Telegram:</p>
+        <div id="nom-spirit"></div>
+      </div>
+      <div class="ncard">
+        <h3>❤️ Приз зрительских симпатий</h3>
+        <p>Лидеры голосования команды в нашем чате:</p>
+        <div id="nom-sympathy"></div>
+      </div>
+      <div class="ncard">
+        <h3>🎬 Киноман</h3>
+        <p>Победители новогодней киновикторины:</p>
+        <div id="nom-cinema"></div>
+      </div>
+      <div class="ncard">
+        <h3>🎵 Меломан</h3>
+        <p>Победители новогоднего музыкального конкурса:</p>
+        <div id="nom-music"></div>
+      </div>
+      <div class="ncard">
+        <h3>🎰 Новогоднее чудо</h3>
+        <p>Победители праздничного розыгрыша среди участников:</p>
+        <div id="nom-lucky"></div>
+        <button id="spin-btn" class="btn btn-gold hidden" style="width:100%;justify-content:center;margin-top:8px" onclick="openM('lucky-modal')">🎲 Крутить барабан (из списка участников)</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="sec-divider"></div>
+
+  <section class="section-block">
+    <div class="sec-head">
+      <div>
+        <h2 class="sec-title-lg">💌 Пожелания на 2027 год</h2>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn btn-primary" href="https://docs.google.com/forms/d/1I_y_oFucTvhU0AuAwkTz2CEczxQTTKYZzrhYq3ZmBSI/viewform" target="_blank">✍️ Написать пожелание</a>
+      </div>
+    </div>
+    <div class="marquee-box">
+      <div class="marquee-track" id="wishes-track" style="--dur:28s"></div>
+    </div>
+  </section>
+
+  <div class="sec-divider"></div>
+
+  <section class="section-block">
+    <div class="sec-head">
+      <div>
+        <h2 class="sec-title-lg">🥗 Новогодние рецепты команды</h2>
+      </div>
+      <button class="btn btn-primary" onclick="openM('recipe-modal')">+ Добавить рецепт с фото</button>
+    </div>
+    <div class="marquee-box">
+      <div class="marquee-track" id="recipes-track" style="--dur:34s"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>Новогодний спецпроект команды · 2026–2027</span>
+  <a id="toggle-admin">Режим организатора (управление итогами)</a>
+</footer>
+
+<div id="winner-modal" class="mback">
+  <div class="modal">
+    <button class="mclose" onclick="closeM('winner-modal')">×</button>
+    <h3 style="margin-bottom:12px">Добавить победителя номинации</h3>
+    <div class="fg">
+      <label>Номинация</label>
+      <select id="w-nom">
+        <option value="spirit">👑 Хранитель новогоднего духа</option>
+        <option value="sympathy">❤️ Приз зрительских симпатий</option>
+        <option value="cinema">🎬 Киноман</option>
+        <option value="music">🎵 Меломан</option>
+        <option value="lucky">🎰 Новогоднее чудо</option>
+      </select>
+    </div>
+    <div class="fg"><label>ФИО сотрудника</label><input type="text" id="w-fio" placeholder="Например: Иванова Мария Сергеевна"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="addWinner()">Сохранить</button>
+  </div>
+</div>
+
+<div id="lucky-modal" class="mback">
+  <div class="modal">
+    <button class="mclose" onclick="closeM('lucky-modal')">×</button>
+    <h3 style="margin-bottom:8px">🎰 Новогодний барабан</h3>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:12px">Вставьте список всех участников (каждый с новой строки). Система сама исключит из розыгрыша победителей других номинаций!</p>
+    <div class="fg"><textarea id="lucky-pool" rows="6" placeholder="Иванова Мария Сергеевна&#10;Петров Алексей Николаевич&#10;Соколова Анна Дмитриевна"></textarea></div>
+    <button class="btn btn-gold" style="width:100%;justify-content:center" onclick="spinDrum()">Выбрать 3 случайных победителей</button>
+  </div>
+</div>
+
+<div id="recipe-modal" class="mback">
+  <div class="modal">
+    <button class="mclose" onclick="closeM('recipe-modal')">×</button>
+    <h3 style="margin-bottom:12px">🥗 Поделиться рецептом блюда</h3>
+    <div class="fg"><label>Ваше ФИО</label><input type="text" id="rec-fio" placeholder="Петров Алексей Николаевич"></div>
+    <div class="fg"><label>Название блюда</label><input type="text" id="rec-name" placeholder="Фирменный Оливье с секретом"></div>
+    <div class="fg"><label>Фотография блюда</label><input type="file" id="rec-photo" accept="image/*"></div>
+    <div class="fg"><label>Рецепт или секретный ингредиент</label><textarea id="rec-txt" rows="4" placeholder="Расскажите, как приготовить..."></textarea></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="addRecipe()">Добавить в галерею</button>
+  </div>
+</div>
+
+<script>
+const SHEET_ID = "1nNgKGLvxVrVU9u4OThF4udMo39xD589CvdTwCskOsZM";
+const SHEET_GID = "1942094029";
+const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
+
+const DEFAULT_DATA = {
+  admin: false,
+  winners: { spirit: [], sympathy: [], cinema: [], music: [], lucky: [] },
+  recipes: [
+    { id: 1, fio: "Петров Алексей Николаевич", name: "Оливье с хрустящим зелёным яблоком", photo: "", emoji: "🥗", desc: "Мой главный секрет: вместо обычных солёных огурцов беру половину бочковых и половину кисло-сладкого зелёного яблока — салат получается невероятно свежим!", likes: 14 },
+    { id: 2, fio: "Морозова Елена Викторовна", name: "Имбирные пряники с корицей и мёдом", photo: "", emoji: "🍪", desc: "Замешиваю тесто на гречишном мёде с имбирём, корицей и мускатным орехом. Выпекаю 8 минут при 180°C и украшаю белой глазурью.", likes: 18 },
+    { id: 3, fio: "Волков Сергей Андреевич", name: "Пряный мандариновый глинтвейн (б/а)", photo: "", emoji: "🍷", desc: "Виноградный сок, свежевыжатый сок двух мандаринов, палочка корицы, бадьян и дольки апельсина. Довести до 80 градусов, но не кипятить!", likes: 11 }
+  ],
+  likedRecipes: []
+};
+
+let st = JSON.parse(localStorage.getItem("village_onepage_2026_v3")) || DEFAULT_DATA;
+let sheetWishes = [];
+
+function save(){ localStorage.setItem("village_onepage_2026_v3", JSON.stringify(st)); render(); }
+
+function parseGvizJson(json) {
+  const rows = (json && json.table && json.table.rows) ? json.table.rows : [];
+  const parsed = [];
+  rows.forEach((r, idx) => {
+    if (!r.c) return;
+    const fio = (r.c[1] && r.c[1].v) ? String(r.c[1].v).trim() : "Сотрудник команды";
+    const wishText = (r.c[2] && r.c[2].v) ? String(r.c[2].v).trim() : "";
+    if (wishText && wishText !== "Укажи свое пожелание на новый 2027 год") {
+      parsed.push({ id: "gs_" + idx, fio, text: wishText });
+    }
+  });
+  sheetWishes = parsed.reverse();
+  render();
+}
+
+function loadGoogleSheetWishes() {
+  window.google = window.google || {};
+  window.google.visualization = window.google.visualization || {};
+  window.google.visualization.Query = {
+    setResponse: function(resp) {
+      parseGvizJson(resp);
+      const s = document.getElementById("gviz-jsonp");
+      if(s) s.remove();
+    }
+  };
+  const s = document.createElement("script");
+  s.id = "gviz-jsonp";
+  s.async = true;
+  s.src = GVIZ_URL + "&t=" + Date.now();
+  document.body.appendChild(s);
+}
+
+function buildWishCard(w) {
+  return `
+    <div class="wish-card">
+      <div class="wish-text">«${w.text}»</div>
+      <div class="wish-author"><span>✨ ${w.fio}</span></div>
+    </div>
+  `;
+}
+
+function buildRecipeCard(r) {
+  const liked = st.likedRecipes.includes(r.id);
+  return `
+    <div class="rec-card">
+      ${r.photo ? `<img src="${r.photo}" class="rec-img" alt="${r.name}">` : `<div class="rec-img">${r.emoji || "🍽️"}</div>`}
+      <div class="rec-body">
+        <div style="display:flex;justify-content:space-between;align-items:start;gap:8px">
+          <div class="rec-title">${r.name}</div>
+          ${st.admin ? `<button class="del-btn" onclick="delRecipe(${r.id})">×</button>` : ""}
+        </div>
+        <div class="rec-meta">👨‍🍳 Автор: ${r.fio}</div>
+        <div class="rec-desc">${r.desc}</div>
+        <button class="like-btn ${liked?"liked":""}" onclick="likeRecipe(${r.id})">
+          ${liked ? "❤️ Вкусно!" : "🤍 Нравится"} · ${r.likes}
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function render(){
+  document.getElementById("admin-bar").classList.toggle("active", st.admin);
+  document.getElementById("add-winner-btn").classList.toggle("hidden", !st.admin);
+  document.getElementById("spin-btn").classList.toggle("hidden", !st.admin);
+
+  ["spirit","sympathy","cinema","music","lucky"].forEach(k => {
+    const el = document.getElementById("nom-" + k);
+    const list = st.winners[k] || [];
+    el.innerHTML = list.length
+      ? list.map((name, idx) => `<div class="witem"><span>${k==="lucky"?"🎁":"🏅"} ${name}</span>${st.admin?`<button class="del-btn" onclick="delWinner('${k}',${idx})">×</button>`:""}</div>`).join("")
+      : `<div class="empty-nom">⏳ Итоги подведём 30 декабря</div>`;
+  });
+
+  const wt = document.getElementById("wishes-track");
+  const wList = sheetWishes.length > 0 ? sheetWishes : [
+    { fio: "Команда 2027", text: "Здесь появятся ваши пожелания сразу после заполнения Google Формы!" }
+  ];
+  const wRepeated = wList.length < 4 ? [...wList, ...wList, ...wList, ...wList] : [...wList, ...wList];
+  wt.style.setProperty("--dur", Math.max(20, wRepeated.length * 4) + "s");
+  wt.innerHTML = wRepeated.map(buildWishCard).join("");
+
+  const rt = document.getElementById("recipes-track");
+  const rList = st.recipes;
+  const rRepeated = rList.length < 4 ? [...rList, ...rList, ...rList] : [...rList, ...rList];
+  rt.style.setProperty("--dur", Math.max(24, rRepeated.length * 5) + "s");
+  rt.innerHTML = rRepeated.map(buildRecipeCard).join("");
+}
+
+function addWinner(){
+  const cat = document.getElementById("w-nom").value;
+  const fio = document.getElementById("w-fio").value.trim();
+  if(!fio) return;
+  st.winners[cat].push(fio);
+  document.getElementById("w-fio").value = "";
+  closeM("winner-modal"); save();
+}
+function delWinner(cat, idx){ st.winners[cat].splice(idx, 1); save(); }
+
+function spinDrum(){
+  const raw = document.getElementById("lucky-pool").value.split("\n").map(s=>s.trim()).filter(Boolean);
+  const excluded = new Set([
+    ...(st.winners.spirit || []),
+    ...(st.winners.sympathy || []),
+    ...(st.winners.cinema || []),
+    ...(st.winners.music || [])
+  ].map(s=>s.toLowerCase()));
+  const eligible = raw.filter(name => !excluded.has(name.toLowerCase()));
+  if(!eligible.length){ alert("Нет свободных участников (все из списка уже победили в других номинациях)!"); return; }
+  st.winners.lucky = [...eligible].sort(()=>0.5-Math.random()).slice(0,3);
+  closeM("lucky-modal"); save();
+}
+
+function addRecipe(){
+  const fio = document.getElementById("rec-fio").value.trim();
+  const name = document.getElementById("rec-name").value.trim();
+  const desc = document.getElementById("rec-txt").value.trim();
+  const fi = document.getElementById("rec-photo");
+  if(!fio || !name || !desc){ alert("Заполните ФИО, название блюда и рецепт!"); return; }
+
+  const finish = (photoUrl) => {
+    st.recipes.unshift({ id: Date.now(), fio, name, photo: photoUrl || "", emoji: "🍽️", desc, likes: 1 });
+    document.getElementById("rec-fio").value = "";
+    document.getElementById("rec-name").value = "";
+    document.getElementById("rec-txt").value = "";
+    fi.value = "";
+    closeM("recipe-modal"); save();
+  };
+
+  if(fi.files && fi.files[0]){
+    const r = new FileReader();
+    r.onload = e => {
+      const im = new Image();
+      im.onload = () => {
+        const c = document.createElement("canvas");
+        const maxW = 640, scale = Math.min(1, maxW / im.width);
+        c.width = im.width * scale; c.height = im.height * scale;
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        finish(c.toDataURL("image/jpeg", 0.82));
+      };
+      im.src = e.target.result;
+    };
+    r.readAsDataURL(fi.files[0]);
+  } else finish(null);
+}
+function delRecipe(id){ st.recipes = st.recipes.filter(r=>r.id!==id); save(); }
+
+function likeRecipe(id){
+  const r = st.recipes.find(x=>x.id===id); if(!r) return;
+  const i = st.likedRecipes.indexOf(id);
+  if(i===-1){ st.likedRecipes.push(id); r.likes++; }
+  else { st.likedRecipes.splice(i,1); r.likes--; }
+  save();
+}
+
+function openM(id){ document.getElementById(id).classList.add("open"); }
+function closeM(id){ document.getElementById(id).classList.remove("open"); }
+
+document.getElementById("toggle-admin").onclick = () => { st.admin = !st.admin; save(); };
+
+// Плавная подгрузка видео после открытия страницы (чтобы вкладка не крутилась бесконечно)
+window.addEventListener("load", () => {
+  loadGoogleSheetWishes();
+  setTimeout(() => {
+    const vid = document.getElementById("bg-vid");
+    vid.src = "bg.mp4";
+    vid.oncanplay = () => {
+      vid.classList.add("ready");
+      vid.play().catch(()=>{});
+    };
+  }, 400);
+});
+
+// Надёжный круговой аудиоплеер prazdnik.mp3
+const mbtn = document.getElementById("music-btn");
+const aud = document.getElementById("bg-audio");
+aud.loop = true;
+let playing = false, userMuted = false, actx = null, mtimer = null;
+
+aud.addEventListener("ended", () => {
+  if(!userMuted){
+    aud.currentTime = 0;
+    aud.play().catch(()=>{});
+  }
+});
+
+aud.addEventListener("timeupdate", () => {
+  if(aud.duration && !userMuted && playing && (aud.duration - aud.currentTime) < 0.25){
+    aud.currentTime = 0;
+    aud.play().catch(()=>{});
+  }
+});
+
+function stopMusic(manual = false){
+  aud.pause();
+  if(mtimer){ clearInterval(mtimer); mtimer = null; }
+  playing = false;
+  if(manual) userMuted = true;
+  mbtn.classList.remove("playing");
+  mbtn.textContent = "♫ Включить музыку";
+}
+
+function playSynth(){
+  if(playing) return;
+  if(!actx) actx = new(window.AudioContext||window.webkitAudioContext)();
+  if(actx.state==="suspended") actx.resume();
+  const notes = [392,392,440,392,523.25,493.88,392,392,440,392,587.33,523.25];
+  let step = 0;
+  mtimer = setInterval(()=>{
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = "triangle"; o.frequency.value = notes[step%notes.length];
+    g.gain.setValueAtTime(0.06, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+0.42);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+0.42); step++;
+  }, 460);
+  playing = true;
+  mbtn.classList.add("playing");
+  mbtn.textContent = "❚❚ Играет мелодия";
+}
+
+function startMusic(useFallback = false) {
+  if(playing || userMuted) return;
+  if(!aud.src) aud.src = "prazdnik.mp3";
+  let fallbackTimer = null;
+  if(useFallback) {
+    fallbackTimer = setTimeout(() => { if(!playing && !userMuted) playSynth(); }, 1800);
+  }
+  aud.play().then(()=>{
+    if(fallbackTimer) clearTimeout(fallbackTimer);
+    if(mtimer){ clearInterval(mtimer); mtimer = null; }
+    playing = true;
+    mbtn.classList.add("playing");
+    mbtn.textContent = "❚❚ Праздник к нам приходит";
+  }).catch(()=>{
+    if(fallbackTimer) clearTimeout(fallbackTimer);
+    if(useFallback) playSynth();
+  });
+}
+
+["pointerdown", "touchstart", "click", "keydown", "scroll"].forEach(evt => {
+  window.addEventListener(evt, () => {
+    if(!playing && !userMuted) startMusic(true);
+  }, { once: true, passive: true });
+});
+
+mbtn.onclick = (e) => {
+  e.stopPropagation();
+  if(playing){ stopMusic(true); return; }
+  userMuted = false;
+  startMusic(true);
+};
+
+render();
+</script>
+</body>
+</html>
