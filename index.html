@@ -277,8 +277,11 @@
     padding: 20px;
     flex-shrink: 0;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
-  .wish-author { font-weight: 800; color: var(--gold); font-size: 15px; margin-bottom: 8px; }
+  .wish-author { font-weight: 800; color: var(--gold); font-size: 15px; }
   .wish-body { font-size: 14px; line-height: 1.5; color: #f1f3f5; }
 
   .recipe-card {
@@ -302,19 +305,21 @@
   .recipe-content { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
   .recipe-author { font-size: 13px; color: var(--ice); font-weight: 700; }
   .recipe-title { font-size: 16px; color: var(--gold); font-weight: 800; line-height: 1.3; }
-  .recipe-desc { font-size: 13.5px; color: #f1f3f5; line-height: 1.45; }
+  .recipe-desc { font-size: 13.5px; color: #f1f3f5; line-height: 1.45; white-space: pre-line; }
   .like-btn {
     align-self: flex-start;
     margin-top: auto;
     background: rgba(255,255,255,0.1);
     border: 1px solid rgba(255,255,255,0.2);
     color: #fff;
-    padding: 6px 12px;
+    padding: 6px 14px;
     border-radius: 999px;
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 700;
     cursor: pointer;
+    transition: transform 0.15s, background 0.2s;
   }
+  .like-btn:hover { transform: scale(1.05); }
   .like-btn.liked { background: #e63946; border-color: #e63946; }
 </style>
 </head>
@@ -371,6 +376,7 @@
 
 <script>
   const SHEET_ID = "1nNgKGLvxVrVU9u4OThF4udMo39xD589CvdTwCskOsZM";
+  const LIKES_API_URL = "https://script.google.com/macros/s/AKfycbxKihvoT5djGZpNylPYMmJWxioFyVffz5yRcO_T47FtVKnMMvBfyYcG8E0rj2cV_-OD0w/exec";
 
   const NOMINATIONS = [
     { key: "Хранитель новогоднего духа", icon: "👑" },
@@ -451,6 +457,83 @@
   }
   renderNominations();
 
+  // Устойчивый ключ для привязки лайков к карточке
+  function makeItemKey(prefix, author, text) {
+    const raw = (author + "_" + text.slice(0, 32)).toLowerCase().replace(/[^a-zа-яё0-9]/gi, "");
+    return prefix + "_" + (raw || "item");
+  }
+
+  function escapeAttr(str) {
+    return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  // Управление общими лайками
+  let sharedCounts = {};
+  let likedItems = JSON.parse(localStorage.getItem("vv_liked_shared_2027")) || [];
+
+  function updateLikeButtonsUI() {
+    document.querySelectorAll(".like-btn[data-like-id]").forEach(btn => {
+      const id = btn.getAttribute("data-like-id");
+      const kind = btn.getAttribute("data-like-kind");
+      const liked = likedItems.includes(id);
+      const count = sharedCounts[id] || 0;
+      btn.classList.toggle("liked", liked);
+      if (kind === "recipe") {
+        btn.textContent = `${liked ? "❤️ Вкусно!" : "🤍 Вкусно!"} ${count}`;
+      } else {
+        btn.textContent = `${liked ? "❤️" : "🤍"} ${count}`;
+      }
+    });
+  }
+
+  window.handleLikesCallback = function(res) {
+    if (res && res.status === "ok" && res.counts) {
+      sharedCounts = res.counts;
+      updateLikeButtonsUI();
+    }
+  };
+
+  function fetchSharedLikes() {
+    const old = document.getElementById("likes-jsonp-fetch");
+    if (old) old.remove();
+    const s = document.createElement("script");
+    s.id = "likes-jsonp-fetch";
+    s.src = `${LIKES_API_URL}?action=get&callback=handleLikesCallback&_=${Date.now()}`;
+    document.body.appendChild(s);
+  }
+
+  window.toggleSharedLike = function(btn) {
+    const id = btn.getAttribute("data-like-id");
+    const label = btn.getAttribute("data-like-label") || "";
+    const idx = likedItems.indexOf(id);
+    let delta = 0;
+
+    if (idx === -1) {
+      likedItems.push(id);
+      delta = 1;
+    } else {
+      likedItems.splice(idx, 1);
+      delta = -1;
+    }
+
+    localStorage.setItem("vv_liked_shared_2027", JSON.stringify(likedItems));
+    sharedCounts[id] = Math.max(0, (sharedCounts[id] || 0) + delta);
+    updateLikeButtonsUI();
+
+    const s = document.createElement("script");
+    const params = new URLSearchParams({
+      action: "vote",
+      id: id,
+      delta: String(delta),
+      label: label,
+      callback: "handleLikesCallback",
+      _: String(Date.now())
+    });
+    s.src = `${LIKES_API_URL}?${params.toString()}`;
+    s.onload = () => s.remove();
+    document.body.appendChild(s);
+  };
+
   // Отрисовка пожеланий (только реальные из таблицы)
   let wishesList = [];
   function renderWishes() {
@@ -460,12 +543,24 @@
       return;
     }
     const items = wishesList.length < 4 ? [...wishesList, ...wishesList, ...wishesList] : wishesList;
-    const html = items.map(w => `
-      <div class="wish-card">
-        <div class="wish-author">✨ ${w.author}</div>
-        <div class="wish-body">${w.text}</div>
-      </div>
-    `).join("");
+    const html = items.map(w => {
+      const liked = likedItems.includes(w.id);
+      const count = sharedCounts[w.id] || 0;
+      const label = `Пожелание: ${w.author} — ${w.text.slice(0, 40)}`;
+      return `
+        <div class="wish-card">
+          <div class="wish-author">✨ ${w.author}</div>
+          <div class="wish-body">${w.text}</div>
+          <button class="like-btn ${liked ? 'liked' : ''}"
+                  data-like-id="${escapeAttr(w.id)}"
+                  data-like-kind="wish"
+                  data-like-label="${escapeAttr(label)}"
+                  onclick="toggleSharedLike(this)">
+            ${liked ? '❤️' : '🤍'} ${count}
+          </button>
+        </div>
+      `;
+    }).join("");
     container.innerHTML = `<div class="marquee-wrap"><div class="marquee-track">${html}${html}</div></div>`;
   }
 
@@ -481,8 +576,6 @@
 
   // Отрисовка рецептов (только реальные из листа "Ответы на форму (2)")
   let recipesList = [];
-  let likedRecipes = JSON.parse(localStorage.getItem("vv_liked_2027")) || [];
-
   function renderRecipes() {
     const container = document.getElementById("recipes-container");
     if (!recipesList.length) {
@@ -491,8 +584,10 @@
     }
     const items = recipesList.length < 4 ? [...recipesList, ...recipesList, ...recipesList] : recipesList;
     const html = items.map(r => {
-      const liked = likedRecipes.includes(r.id);
+      const liked = likedItems.includes(r.id);
+      const count = sharedCounts[r.id] || 0;
       const titleHtml = r.title ? `<div class="recipe-title">🍽️ ${r.title}</div>` : "";
+      const label = `Рецепт: ${r.author}${r.title ? ' — ' + r.title : ''}`;
       return `
         <div class="recipe-card">
           <img class="recipe-img" src="${r.img}" onerror="this.src='bg.webp'" alt="Блюдо">
@@ -500,8 +595,12 @@
             <div class="recipe-author">👨‍🍳 ${r.author}</div>
             ${titleHtml}
             <div class="recipe-desc">${r.desc}</div>
-            <button class="like-btn ${liked ? 'liked' : ''}" onclick="toggleLike('${r.id}')">
-              ${liked ? '❤️ Вкусно!' : '🤍 Вкусно!'}
+            <button class="like-btn ${liked ? 'liked' : ''}"
+                    data-like-id="${escapeAttr(r.id)}"
+                    data-like-kind="recipe"
+                    data-like-label="${escapeAttr(label)}"
+                    onclick="toggleSharedLike(this)">
+              ${liked ? '❤️ Вкусно!' : '🤍 Вкусно!'} ${count}
             </button>
           </div>
         </div>
@@ -509,14 +608,6 @@
     }).join("");
     container.innerHTML = `<div class="marquee-wrap"><div class="marquee-track">${html}${html}</div></div>`;
   }
-
-  window.toggleLike = function(id) {
-    const idx = likedRecipes.indexOf(id);
-    if (idx === -1) likedRecipes.push(id);
-    else likedRecipes.splice(idx, 1);
-    localStorage.setItem("vv_liked_2027", JSON.stringify(likedRecipes));
-    renderRecipes();
-  };
 
   // Обработчики ответов Google Таблицы
   window.handleWishesSheet = function(res) {
@@ -527,17 +618,22 @@
       const fio = c[1] && c[1].v ? String(c[1].v).trim() : "";
       const txt = c[2] && c[2].v ? String(c[2].v).trim() : "";
       if (fio && txt && fio.toLowerCase() !== "напиши свое фио") {
-        parsed.push({ author: fio, text: txt });
+        parsed.push({
+          id: makeItemKey("wish", fio, txt),
+          author: fio,
+          text: txt
+        });
       }
     });
     wishesList = parsed.reverse();
     renderWishes();
+    updateLikeButtonsUI();
   };
 
   window.handleRecipesSheet = function(res) {
     if (!res || !res.table || !res.table.rows) { renderRecipes(); return; }
     const parsed = [];
-    res.table.rows.forEach((r, idx) => {
+    res.table.rows.forEach(r => {
       const c = r.c || [];
       const fio = c[1] && c[1].v ? String(c[1].v).trim() : "";
       const desc = c[2] && c[2].v ? String(c[2].v).trim() : "";
@@ -545,7 +641,7 @@
       const dishTitle = c[4] && c[4].v ? String(c[4].v).trim() : "";
       if (fio && desc && fio.toLowerCase() !== "напиши свое фио") {
         parsed.push({
-          id: "rec_" + idx,
+          id: makeItemKey("rec", fio, dishTitle || desc),
           author: fio,
           title: dishTitle,
           desc: desc,
@@ -555,6 +651,7 @@
     });
     recipesList = parsed.reverse();
     renderRecipes();
+    updateLikeButtonsUI();
   };
 
   window.handleResultsSheet = function(res) {
@@ -587,7 +684,10 @@
     s3.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?sheet=${encodeURIComponent("Итоги")}&tqx=responseHandler:handleResultsSheet`;
     document.body.appendChild(s3);
   }
+
   loadGoogleSheets();
+  fetchSharedLikes();
+  setInterval(fetchSharedLikes, 15000);
 </script>
 </body>
 </html>
