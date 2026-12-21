@@ -595,18 +595,20 @@
 
     <div class="section-header">
       <h2>👶 Детские фотографии</h2>
+      <a class="action-pill" style="background:#7b2cbf;box-shadow:0 4px 16px rgba(123,44,191,0.5);" href="https://docs.google.com/forms/d/e/1FAIpQLSd_tcT0ROevzP2DDe-CkblIROSGXN542asgj128OvrU3Gmeyg/viewform?usp=dialog" target="_blank">📸 Добавить детское фото</a>
     </div>
     <div id="childhood-container">
-      <div class="empty-banner">👶 Скоро здесь появятся детские фотографии наших коллег — следите за обновлениями!</div>
+      <div class="empty-banner">👶 Пока здесь нет детских фотографий. Нажмите кнопку <strong>«📸 Добавить детское фото»</strong>, чтобы поделиться первым снимком!</div>
     </div>
 
     <div class="section-divider"></div>
 
     <div class="section-header">
       <h2>🎄 Новогоднее оформление рабочих столов</h2>
+      <a class="action-pill" style="background:#d97706;box-shadow:0 4px 16px rgba(217,119,6,0.5);" href="https://docs.google.com/forms/d/e/1FAIpQLSfAmUZtboBBmyxt0fxav96qemKBNq4WcSAmHk8IfTc94PhTHg/viewform?usp=dialog" target="_blank">📸 Показать свой рабочий стол</a>
     </div>
     <div id="desks-container">
-      <div class="empty-banner">🎄 Скоро здесь появятся фотографии украшенных рабочих мест нашей команды!</div>
+      <div class="empty-banner">🎄 Пока здесь нет фотографий рабочих столов. Нажмите кнопку <strong>«📸 Показать свой рабочий стол»</strong>, чтобы поделиться праздничной атмосферой!</div>
     </div>
   </section>
 </main>
@@ -935,7 +937,6 @@
     const parsed = [];
     res.table.rows.forEach((r, idx) => {
       const c = r.c || [];
-      // Ожидаемые столбцы Google Формы: A(0) - Время, B(1) - ФИО, C(2) - Фото (или Подпись), D(3) - Подпись (или Фото)
       const fio = c[1] && c[1].v ? String(c[1].v).trim() : "";
       const col2 = c[2] && c[2].v ? String(c[2].v).trim() : "";
       const col3 = c[3] && c[3].v ? String(c[3].v).trim() : "";
@@ -1029,7 +1030,7 @@
     renderPhotoGallery(
       "childhood-container",
       childhoodList,
-      "👶 Скоро здесь появятся детские фотографии наших коллег — следите за обновлениями!",
+      "👶 Пока здесь нет детских фотографий. Нажмите кнопку <strong>«📸 Добавить детское фото»</strong>, чтобы поделиться первым снимком!",
       "Детское фото"
     );
     updateLikeButtonsUI();
@@ -1040,7 +1041,7 @@
     renderPhotoGallery(
       "desks-container",
       desksList,
-      "🎄 Скоро здесь появятся фотографии украшенных рабочих мест нашей команды!",
+      "🎄 Пока здесь нет фотографий рабочих столов. Нажмите кнопку <strong>«📸 Показать свой рабочий стол»</strong>, чтобы поделиться праздничной атмосферой!",
       "Рабочий стол"
     );
     updateLikeButtonsUI();
