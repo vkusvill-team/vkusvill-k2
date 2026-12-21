@@ -9,7 +9,7 @@
     --gold: #f4c430;
     --gold-glow: rgba(244, 196, 48, 0.55);
     --ice: #90e0ef;
-    --glass: rgba(11, 22, 38, 0.72);
+    --glass: rgba(11, 22, 38, 0.74);
     --glass-border: rgba(255, 255, 255, 0.22);
     --text: #f8f9fa;
     --muted: #ced4da;
@@ -37,6 +37,7 @@
     z-index: 1;
     pointer-events: none;
   }
+
   /* Приветственная открытка при входе */
   #welcome-overlay {
     position: fixed;
@@ -92,17 +93,54 @@
   }
   .enter-btn:hover { transform: scale(1.03); box-shadow: 0 10px 30px rgba(244, 196, 48, 0.65); }
 
-  /* Шапка с плеером */
+  /* Шапка с навигацией вкладок и плеером */
   header {
     position: sticky;
     top: 0;
     z-index: 20;
     padding: 12px 20px;
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between;
     align-items: center;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 12px;
+    max-width: 1240px;
+    margin: 0 auto;
   }
+  .nav-tabs {
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    padding: 5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 13.5px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tab-btn:hover {
+    color: #fff;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #f4c430 0%, #e09f1f 100%);
+    color: #111;
+    box-shadow: 0 2px 12px rgba(244, 196, 48, 0.45);
+  }
+
   .player-pill {
     background: var(--glass);
     backdrop-filter: blur(12px);
@@ -113,6 +151,7 @@
     align-items: center;
     gap: 10px;
     box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    margin-left: auto;
   }
   .player-btn {
     background: transparent;
@@ -152,6 +191,18 @@
     font-weight: 900;
     margin: 10px 0 36px;
     text-shadow: 0 4px 24px rgba(0, 0, 0, 0.85), 0 0 20px var(--gold-glow);
+  }
+
+  .tab-panel {
+    display: none;
+    animation: fadeIn 0.35s ease;
+  }
+  .tab-panel.active {
+    display: block;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
   /* 5 Номинаций */
@@ -199,7 +250,7 @@
     font-size: 13px;
   }
 
-  /* Разделители и крупные заголовки лент */
+  /* Разделители и крупные заголовки секций */
   .section-divider {
     height: 1px;
     background: linear-gradient(90deg, transparent, var(--gold), transparent);
@@ -235,7 +286,7 @@
   }
   .action-pill:hover { background: #36a15c; transform: translateY(-2px); }
 
-  /* Пустое состояние ленты */
+  /* Пустое состояние */
   .empty-banner {
     background: var(--glass);
     backdrop-filter: blur(12px);
@@ -306,6 +357,7 @@
   .recipe-author { font-size: 13px; color: var(--ice); font-weight: 700; }
   .recipe-title { font-size: 16px; color: var(--gold); font-weight: 800; line-height: 1.3; }
   .recipe-desc { font-size: 13.5px; color: #f1f3f5; line-height: 1.45; white-space: pre-line; }
+
   .like-btn {
     align-self: flex-start;
     margin-top: auto;
@@ -321,6 +373,152 @@
   }
   .like-btn:hover { transform: scale(1.05); }
   .like-btn.liked { background: #e63946; border-color: #e63946; }
+
+  /* Вкладка 2: Фотографии команды */
+  .team-showcase {
+    background: linear-gradient(145deg, rgba(16, 32, 56, 0.78), rgba(8, 18, 32, 0.88));
+    backdrop-filter: blur(14px);
+    border: 2px solid rgba(244, 196, 48, 0.65);
+    border-radius: 28px;
+    padding: 18px;
+    box-shadow: 0 14px 42px rgba(0, 0, 0, 0.6), 0 0 32px rgba(244, 196, 48, 0.28);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .team-showcase:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.7), 0 0 42px rgba(244, 196, 48, 0.45);
+  }
+  .team-photo-frame {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(0, 0, 0, 0.35);
+    cursor: zoom-in;
+  }
+  .team-photo-frame img {
+    width: 100%;
+    height: auto;
+    display: block;
+    transition: transform 0.5s ease;
+  }
+  .team-showcase:hover .team-photo-frame img {
+    transform: scale(1.015);
+  }
+  .team-caption {
+    text-align: center;
+    padding: 16px 12px 6px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--gold);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+  }
+
+  /* Сетка фотографий (Детские фото и Рабочие столы) */
+  .photos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .photo-card {
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+  .photo-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--gold);
+  }
+  .photo-card-img-wrap {
+    width: 100%;
+    height: 250px;
+    overflow: hidden;
+    background: rgba(255,255,255,0.06);
+    cursor: zoom-in;
+  }
+  .photo-card-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+  }
+  .photo-card:hover .photo-card-img-wrap img {
+    transform: scale(1.04);
+  }
+  .photo-card-footer {
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex: 1;
+  }
+  .photo-card-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .photo-card-name {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--gold);
+  }
+  .photo-card-note {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+
+  /* Модальное окно просмотра фото на весь экран */
+  #lightbox-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(5, 11, 20, 0.92);
+    backdrop-filter: blur(10px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    cursor: zoom-out;
+  }
+  #lightbox-modal.open {
+    display: flex;
+  }
+  .lightbox-inner {
+    max-width: 92vw;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    cursor: default;
+  }
+  .lightbox-inner img {
+    max-width: 100%;
+    max-height: 80vh;
+    border-radius: 18px;
+    border: 2px solid var(--gold);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.8);
+    object-fit: contain;
+  }
+  .lightbox-caption {
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+    background: rgba(11, 22, 38, 0.85);
+    padding: 8px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(244, 196, 48, 0.4);
+  }
 </style>
 </head>
 <body>
@@ -340,6 +538,11 @@
 </div>
 
 <header>
+  <nav class="nav-tabs" aria-label="Разделы сайта">
+    <button class="tab-btn active" data-tab="main-tab">🎄 Главная</button>
+    <button class="tab-btn" data-tab="photos-tab">📸 Фотографии команды</button>
+  </nav>
+
   <div class="player-pill">
     <button class="player-btn" id="music-toggle">▶ Включить музыку</button>
     <button class="next-btn" id="music-next" title="Следующий трек">⏭</button>
@@ -351,32 +554,78 @@
 <main>
   <h1 class="hero-title">С наступающим 2027 годом!</h1>
 
-  <div class="noms-grid" id="noms-grid"></div>
+  <!-- ВКЛАДКА 1: ИТОГИ + ПОЖЕЛАНИЯ + РЕЦЕПТЫ -->
+  <section id="main-tab" class="tab-panel active">
+    <div class="noms-grid" id="noms-grid"></div>
 
-  <div class="section-divider"></div>
+    <div class="section-divider"></div>
 
-  <div class="section-header">
-    <h2>💌 Пожелания на 2027 год</h2>
-    <a class="action-pill" href="https://docs.google.com/forms/d/1I_y_oFucTvhU0AuAwkTz2CEczxQTTKYZzrhYq3ZmBSI/viewform" target="_blank">✍️ Написать пожелание</a>
-  </div>
-  <div id="wishes-container">
-    <div class="empty-banner">⏳ Загружаем пожелания коллег...</div>
-  </div>
+    <div class="section-header">
+      <h2>💌 Пожелания на 2027 год</h2>
+      <a class="action-pill" href="https://docs.google.com/forms/d/1I_y_oFucTvhU0AuAwkTz2CEczxQTTKYZzrhYq3ZmBSI/viewform" target="_blank">✍️ Написать пожелание</a>
+    </div>
+    <div id="wishes-container">
+      <div class="empty-banner">⏳ Загружаем пожелания коллег...</div>
+    </div>
 
-  <div class="section-divider"></div>
+    <div class="section-divider"></div>
 
-  <div class="section-header">
-    <h2>🥗 Новогодние рецепты команды</h2>
-    <a class="action-pill" style="background:#0077b6;" href="https://docs.google.com/forms/d/e/1FAIpQLSeB3rElb0YoBXW6NOUjyg1plHNpXe-ZR_-7baIQkLzDwhNKNg/viewform?usp=dialog" target="_blank">📸 Добавить рецепт с фото</a>
-  </div>
-  <div id="recipes-container">
-    <div class="empty-banner">🥗 Пока здесь нет добавленных рецептов. Нажмите кнопку <strong>«📸 Добавить рецепт с фото»</strong>, чтобы поделиться первым фирменным блюдом!</div>
-  </div>
+    <div class="section-header">
+      <h2>🥗 Новогодние рецепты команды</h2>
+      <a class="action-pill" style="background:#0077b6;" href="https://docs.google.com/forms/d/e/1FAIpQLSeB3rElb0YoBXW6NOUjyg1plHNpXe-ZR_-7baIQkLzDwhNKNg/viewform?usp=dialog" target="_blank">📸 Добавить рецепт с фото</a>
+    </div>
+    <div id="recipes-container">
+      <div class="empty-banner">🥗 Пока здесь нет добавленных рецептов. Нажмите кнопку <strong>«📸 Добавить рецепт с фото»</strong>, чтобы поделиться первым фирменным блюдом!</div>
+    </div>
+  </section>
+
+  <!-- ВКЛАДКА 2: ФОТОГРАФИИ КОМАНДЫ -->
+  <section id="photos-tab" class="tab-panel">
+    <div class="section-header">
+      <h2>🎄 Наша команда</h2>
+    </div>
+    <div class="team-showcase">
+      <div class="team-photo-frame" onclick="openLightbox(this.querySelector('img').src, 'Наша команда ВкусВилл К2')">
+        <img src="team.jpg" onerror="if(!this.dataset.tried){this.dataset.tried=1;this.src='team.png';}" alt="Наша команда ВкусВилл К2">
+      </div>
+      <div class="team-caption">✨ Вместе создаём новогоднее чудо и встречаем 2027 год! (Нажмите на фото, чтобы открыть крупнее) ✨</div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <div class="section-header">
+      <h2>👶 Детские фотографии</h2>
+    </div>
+    <div id="childhood-container">
+      <div class="empty-banner">👶 Скоро здесь появятся детские фотографии наших коллег — следите за обновлениями!</div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <div class="section-header">
+      <h2>🎄 Новогоднее оформление рабочих столов</h2>
+    </div>
+    <div id="desks-container">
+      <div class="empty-banner">🎄 Скоро здесь появятся фотографии украшенных рабочих мест нашей команды!</div>
+    </div>
+  </section>
 </main>
+
+<!-- Модальное окно для увеличения фото -->
+<div id="lightbox-modal" onclick="closeLightbox(event)">
+  <div class="lightbox-inner">
+    <img id="lightbox-img" src="" alt="Просмотр фото">
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+  </div>
+</div>
 
 <script>
   const SHEET_ID = "1nNgKGLvxVrVU9u4OThF4udMo39xD589CvdTwCskOsZM";
   const LIKES_API_URL = "https://script.google.com/macros/s/AKfycbxKihvoT5djGZpNylPYMmJWxioFyVffz5yRcO_T47FtVKnMMvBfyYcG8E0rj2cV_-OD0w/exec";
+
+  // Названия листов в Google Таблице для новых фотоальбомов
+  const CHILDHOOD_SHEET_NAME = "Детские фото";
+  const DESKS_SHEET_NAME = "Рабочие столы";
 
   const NOMINATIONS = [
     { key: "Хранитель новогоднего духа", icon: "👑" },
@@ -394,6 +643,37 @@
     { file: "winner4.mp3", title: "Трек победителя №4" }
   ];
 
+  // Переключение вкладок
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const targetId = btn.getAttribute("data-tab");
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(targetId).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+
+  // Модальное окно просмотра фото
+  window.openLightbox = function(src, caption) {
+    const modal = document.getElementById("lightbox-modal");
+    document.getElementById("lightbox-img").src = src;
+    document.getElementById("lightbox-caption").textContent = caption || "";
+    modal.classList.add("open");
+  };
+
+  window.closeLightbox = function(e) {
+    if (!e || e.target.id === "lightbox-modal") {
+      document.getElementById("lightbox-modal").classList.remove("open");
+    }
+  };
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeLightbox();
+  });
+
+  // Музыкальный плеер
   let currentTrack = 0;
   let isPlaying = false;
   const audio = document.getElementById("bg-audio");
@@ -534,7 +814,7 @@
     document.body.appendChild(s);
   };
 
-  // Отрисовка пожеланий (только реальные из таблицы)
+  // Отрисовка пожеланий
   let wishesList = [];
   function renderWishes() {
     const container = document.getElementById("wishes-container");
@@ -574,7 +854,7 @@
     return url;
   }
 
-  // Отрисовка рецептов (только реальные из листа "Ответы на форму (2)")
+  // Отрисовка рецептов
   let recipesList = [];
   function renderRecipes() {
     const container = document.getElementById("recipes-container");
@@ -590,7 +870,7 @@
       const label = `Рецепт: ${r.author}${r.title ? ' — ' + r.title : ''}`;
       return `
         <div class="recipe-card">
-          <img class="recipe-img" src="${r.img}" onerror="this.src='bg.webp'" alt="Блюдо">
+          <img class="recipe-img" src="${r.img}" onerror="this.src='bg.webp'" alt="Блюдо" style="cursor:zoom-in" onclick="openLightbox('${escapeAttr(r.img)}', '${escapeAttr((r.title ? r.title + ' · ' : '') + r.author)}')">
           <div class="recipe-content">
             <div class="recipe-author">👨‍🍳 ${r.author}</div>
             ${titleHtml}
@@ -607,6 +887,79 @@
       `;
     }).join("");
     container.innerHTML = `<div class="marquee-wrap"><div class="marquee-track">${html}${html}</div></div>`;
+  }
+
+  // Универсальная отрисовка сетки фотоальбома (Детские фото / Рабочие столы)
+  function renderPhotoGallery(containerId, list, emptyText, categoryTag) {
+    const container = document.getElementById(containerId);
+    if (!list.length) {
+      container.innerHTML = `<div class="empty-banner">${emptyText}</div>`;
+      return;
+    }
+    const html = list.map(item => {
+      const liked = likedItems.includes(item.id);
+      const count = sharedCounts[item.id] || 0;
+      const label = `${categoryTag}: ${item.author}`;
+      const noteHtml = item.note ? `<div class="photo-card-note">${item.note}</div>` : "";
+      const caption = item.note ? `${item.author} — ${item.note}` : item.author;
+      return `
+        <div class="photo-card">
+          <div class="photo-card-img-wrap" onclick="openLightbox('${escapeAttr(item.img)}', '${escapeAttr(caption)}')">
+            <img src="${item.img}" onerror="this.src='bg.webp'" alt="${escapeAttr(item.author)}">
+          </div>
+          <div class="photo-card-footer">
+            <div class="photo-card-info">
+              <div class="photo-card-name">${item.author}</div>
+              ${noteHtml}
+            </div>
+            <button class="like-btn ${liked ? 'liked' : ''}"
+                    style="margin-top:0"
+                    data-like-id="${escapeAttr(item.id)}"
+                    data-like-kind="photo"
+                    data-like-label="${escapeAttr(label)}"
+                    onclick="toggleSharedLike(this)">
+              ${liked ? '❤️' : '🤍'} ${count}
+            </button>
+          </div>
+        </div>
+      `;
+    }).join("");
+    container.innerHTML = `<div class="photos-grid">${html}</div>`;
+  }
+
+  let childhoodList = [];
+  let desksList = [];
+
+  function parsePhotoRows(res, prefix) {
+    if (!res || !res.table || !res.table.rows) return [];
+    const parsed = [];
+    res.table.rows.forEach((r, idx) => {
+      const c = r.c || [];
+      // Ожидаемые столбцы Google Формы: A(0) - Время, B(1) - ФИО, C(2) - Фото (или Подпись), D(3) - Подпись (или Фото)
+      const fio = c[1] && c[1].v ? String(c[1].v).trim() : "";
+      const col2 = c[2] && c[2].v ? String(c[2].v).trim() : "";
+      const col3 = c[3] && c[3].v ? String(c[3].v).trim() : "";
+
+      let rawPhoto = "";
+      let note = "";
+      if (col2.startsWith("http")) {
+        rawPhoto = col2;
+        note = col3;
+      } else if (col3.startsWith("http")) {
+        note = col2;
+        rawPhoto = col3;
+      }
+
+      if (fio && rawPhoto && fio.toLowerCase() !== "фио" && fio.toLowerCase() !== "напиши свое фио") {
+        parsed.push({
+          id: makeItemKey(prefix, fio, rawPhoto.slice(-16) + idx),
+          author: fio,
+          note: note,
+          img: formatDriveImg(rawPhoto)
+        });
+      }
+    });
+    return parsed;
   }
 
   // Обработчики ответов Google Таблицы
@@ -671,18 +1024,42 @@
     renderNominations();
   };
 
+  window.handleChildhoodSheet = function(res) {
+    childhoodList = parsePhotoRows(res, "kid");
+    renderPhotoGallery(
+      "childhood-container",
+      childhoodList,
+      "👶 Скоро здесь появятся детские фотографии наших коллег — следите за обновлениями!",
+      "Детское фото"
+    );
+    updateLikeButtonsUI();
+  };
+
+  window.handleDesksSheet = function(res) {
+    desksList = parsePhotoRows(res, "desk");
+    renderPhotoGallery(
+      "desks-container",
+      desksList,
+      "🎄 Скоро здесь появятся фотографии украшенных рабочих мест нашей команды!",
+      "Рабочий стол"
+    );
+    updateLikeButtonsUI();
+  };
+
   function loadGoogleSheets() {
-    const s1 = document.createElement("script");
-    s1.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?sheet=${encodeURIComponent("Ответы на форму (1)")}&tqx=responseHandler:handleWishesSheet`;
-    document.body.appendChild(s1);
+    const sheets = [
+      { name: "Ответы на форму (1)", handler: "handleWishesSheet" },
+      { name: "Ответы на форму (2)", handler: "handleRecipesSheet" },
+      { name: "Итоги", handler: "handleResultsSheet" },
+      { name: CHILDHOOD_SHEET_NAME, handler: "handleChildhoodSheet" },
+      { name: DESKS_SHEET_NAME, handler: "handleDesksSheet" }
+    ];
 
-    const s2 = document.createElement("script");
-    s2.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?sheet=${encodeURIComponent("Ответы на форму (2)")}&tqx=responseHandler:handleRecipesSheet`;
-    document.body.appendChild(s2);
-
-    const s3 = document.createElement("script");
-    s3.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?sheet=${encodeURIComponent("Итоги")}&tqx=responseHandler:handleResultsSheet`;
-    document.body.appendChild(s3);
+    sheets.forEach(item => {
+      const s = document.createElement("script");
+      s.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?sheet=${encodeURIComponent(item.name)}&tqx=responseHandler:${item.handler}`;
+      document.body.appendChild(s);
+    });
   }
 
   loadGoogleSheets();
