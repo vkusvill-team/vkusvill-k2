@@ -626,19 +626,29 @@
 
   document.getElementById("music-next").onclick = () => playTrack(currentTrack + 1);
 
-  // Система общих лайков (напрямую из листа "Лайки" + запись через Apps Script)
+  // Система общих лайков
   let globalCounts = {};
   let userLikedIds = JSON.parse(localStorage.getItem("vv_liked_2027")) || [];
 
+  function normalizeKey(str) {
+    return String(str || "").toLowerCase().replace(/[^a-zа-яё0-9]/gi, "").slice(0, 48);
+  }
+
   function makeItemId(prefix, author, text) {
-    const clean = (author + "_" + text).toLowerCase().replace(/[^a-zа-яё0-9]/gi, "").slice(0, 48);
-    return prefix + "_" + clean;
+    return prefix + "_" + normalizeKey(author + "_" + text);
   }
 
   function getCountForId(id) {
     if (Object.prototype.hasOwnProperty.call(globalCounts, id)) return globalCounts[id];
-    const alt = id.replace(/ё/g, "е");
-    if (Object.prototype.hasOwnProperty.call(globalCounts, alt)) return globalCounts[alt];
+    const targetPrefix = id.split("_")[0] + "_";
+    const targetBody = id.slice(targetPrefix.length);
+    for (const k in globalCounts) {
+      if (!k.startsWith(targetPrefix)) continue;
+      const kBody = k.slice(targetPrefix.length);
+      if (kBody === targetBody || kBody.startsWith(targetBody.slice(0, 26)) || targetBody.startsWith(kBody.slice(0, 26))) {
+        return globalCounts[k];
+      }
+    }
     return 0;
   }
 
@@ -661,36 +671,45 @@
     renderDesks();
   }
 
-  // Чтение актуальных лайков напрямую из Google Таблицы (лист "Лайки")
+  // Чтение актуальных лайков из Google Таблицы (лист "Лайки")
   window.handleLikesSheet = function(res) {
     if (!res || !res.table || !res.table.rows) return;
     const map = {};
     res.table.rows.forEach(r => {
       const c = r.c || [];
-      const rowId = c[0] && c[0].v ? String(c[0].v).trim() : "";
+      const rowId = c[0] && c[0].v !== null && c[0].v !== undefined ? String(c[0].v).trim() : "";
       const val = c[1] && c[1].v !== null && c[1].v !== undefined ? parseInt(c[1].v, 10) : 0;
       if (rowId && rowId.toLowerCase() !== "id") {
         map[rowId] = isNaN(val) ? 0 : val;
       }
     });
-    globalCounts = map;
-    refreshAllViews();
+    if (Object.keys(map).length > 0) {
+      globalCounts = Object.assign({}, globalCounts, map);
+      refreshAllViews();
+    }
   };
 
   window.handleLikesCallback = function(res) {
     if (res && res.counts) {
-      globalCounts = res.counts;
+      globalCounts = Object.assign({}, globalCounts, res.counts);
       refreshAllViews();
     }
   };
 
   function fetchLikes() {
-    const old = document.getElementById("jsonp-likes-sheet-req");
-    if (old) old.remove();
-    const s = document.createElement("script");
-    s.id = "jsonp-likes-sheet-req";
-    s.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?sheet=${encodeURIComponent("Лайки")}&tqx=responseHandler:handleLikesSheet&t=${Date.now()}`;
-    document.body.appendChild(s);
+    const old1 = document.getElementById("jsonp-likes-sheet-req");
+    if (old1) old1.remove();
+    const s1 = document.createElement("script");
+    s1.id = "jsonp-likes-sheet-req";
+    s1.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?sheet=${encodeURIComponent("Лайки")}&tqx=responseHandler:handleLikesSheet&t=${Date.now()}`;
+    document.body.appendChild(s1);
+
+    const old2 = document.getElementById("jsonp-likes-api-req");
+    if (old2) old2.remove();
+    const s2 = document.createElement("script");
+    s2.id = "jsonp-likes-api-req";
+    s2.src = `${LIKES_SCRIPT_URL}?action=get&callback=handleLikesCallback&t=${Date.now()}`;
+    document.body.appendChild(s2);
   }
 
   window.toggleLike = function(id, label) {
