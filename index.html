@@ -626,7 +626,7 @@
 
   document.getElementById("music-next").onclick = () => playTrack(currentTrack + 1);
 
-  // Система общих лайков
+  // Система общих лайков для фотогалерей
   let globalCounts = {};
   let userLikedIds = JSON.parse(localStorage.getItem("vv_liked_2027")) || [];
 
@@ -664,14 +664,11 @@
     return String(str || "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
   }
 
-  function refreshAllViews() {
-    renderWishes();
-    renderRecipes();
+  function refreshPhotoViews() {
     renderKids();
     renderDesks();
   }
 
-  // Чтение актуальных лайков из Google Таблицы (лист "Лайки")
   window.handleLikesSheet = function(res) {
     if (!res || !res.table || !res.table.rows) return;
     const map = {};
@@ -685,14 +682,14 @@
     });
     if (Object.keys(map).length > 0) {
       globalCounts = Object.assign({}, globalCounts, map);
-      refreshAllViews();
+      refreshPhotoViews();
     }
   };
 
   window.handleLikesCallback = function(res) {
     if (res && res.counts) {
       globalCounts = Object.assign({}, globalCounts, res.counts);
-      refreshAllViews();
+      refreshPhotoViews();
     }
   };
 
@@ -703,13 +700,6 @@
     s1.id = "jsonp-likes-sheet-req";
     s1.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?sheet=${encodeURIComponent("Лайки")}&tqx=responseHandler:handleLikesSheet&t=${Date.now()}`;
     document.body.appendChild(s1);
-
-    const old2 = document.getElementById("jsonp-likes-api-req");
-    if (old2) old2.remove();
-    const s2 = document.createElement("script");
-    s2.id = "jsonp-likes-api-req";
-    s2.src = `${LIKES_SCRIPT_URL}?action=get&callback=handleLikesCallback&t=${Date.now()}`;
-    document.body.appendChild(s2);
   }
 
   window.toggleLike = function(id, label) {
@@ -725,7 +715,7 @@
     localStorage.setItem("vv_liked_2027", JSON.stringify(userLikedIds));
 
     globalCounts[id] = Math.max(0, getCountForId(id) + delta);
-    refreshAllViews();
+    refreshPhotoViews();
 
     const s = document.createElement("script");
     s.src = `${LIKES_SCRIPT_URL}?action=vote&id=${encodeURIComponent(id)}&delta=${delta}&label=${encodeURIComponent(label)}&callback=handleLikesCallback&t=${Date.now()}`;
@@ -733,7 +723,7 @@
     document.body.appendChild(s);
   };
 
-  // Отрисовка номинаций (столбиком)
+  // Отрисовка номинаций
   let winnersMap = {};
   function renderNominations() {
     const grid = document.getElementById("noms-grid");
@@ -754,7 +744,7 @@
   }
   renderNominations();
 
-  // Отрисовка пожеланий
+  // Отрисовка пожеланий (без лайков)
   let wishesList = [];
   function renderWishes() {
     const container = document.getElementById("wishes-container");
@@ -763,19 +753,12 @@
       return;
     }
     const items = wishesList.length < 4 ? [...wishesList, ...wishesList, ...wishesList] : wishesList;
-    const html = items.map(w => {
-      const liked = userLikedIds.includes(w.id);
-      const count = getCountForId(w.id);
-      return `
-        <div class="wish-card">
-          <div class="wish-author">✨ ${escapeHtml(w.author)}</div>
-          <div class="wish-body">${escapeHtml(w.text)}</div>
-          <button class="like-btn ${liked ? 'liked' : ''}" onclick="toggleLike('${w.id}', '${escapeAttr(w.label)}')">
-            ${liked ? '❤️' : '🤍'} ${count}
-          </button>
-        </div>
-      `;
-    }).join("");
+    const html = items.map(w => `
+      <div class="wish-card">
+        <div class="wish-author">✨ ${escapeHtml(w.author)}</div>
+        <div class="wish-body">${escapeHtml(w.text)}</div>
+      </div>
+    `).join("");
     container.innerHTML = `<div class="marquee-wrap"><div class="marquee-track">${html}${html}</div></div>`;
   }
 
@@ -789,7 +772,7 @@
     return url;
   }
 
-  // Отрисовка рецептов
+  // Отрисовка рецептов (без лайков)
   let recipesList = [];
   function renderRecipes() {
     const container = document.getElementById("recipes-container");
@@ -799,8 +782,6 @@
     }
     const items = recipesList.length < 4 ? [...recipesList, ...recipesList, ...recipesList] : recipesList;
     const html = items.map(r => {
-      const liked = userLikedIds.includes(r.id);
-      const count = getCountForId(r.id);
       const titleHtml = r.title ? `<div class="recipe-title">🍽️ ${escapeHtml(r.title)}</div>` : "";
       return `
         <div class="recipe-card">
@@ -809,9 +790,6 @@
             <div class="recipe-author">👨‍🍳 ${escapeHtml(r.author)}</div>
             ${titleHtml}
             <div class="recipe-desc">${escapeHtml(r.desc)}</div>
-            <button class="like-btn ${liked ? 'liked' : ''}" onclick="toggleLike('${r.id}', '${escapeAttr(r.label)}')">
-              ${liked ? '❤️' : '🤍'} Вкусно! ${count}
-            </button>
           </div>
         </div>
       `;
@@ -885,8 +863,6 @@
       const txt = c[2] && c[2].v ? String(c[2].v).trim() : "";
       if (fio && txt && fio.toLowerCase() !== "напиши свое фио") {
         parsed.push({
-          id: makeItemId("wish", fio, txt),
-          label: `Пожелание: ${fio} (${txt.slice(0, 35)}...)`,
           author: fio,
           text: txt
         });
@@ -906,10 +882,7 @@
       const rawPhoto = c[3] && c[3].v ? String(c[3].v).trim() : "";
       const dishTitle = c[4] && c[4].v ? String(c[4].v).trim() : "";
       if (fio && desc && fio.toLowerCase() !== "напиши свое фио") {
-        const keySource = dishTitle || desc;
         parsed.push({
-          id: makeItemId("rec", fio, keySource),
-          label: `Рецепт: ${fio} — ${dishTitle || desc.slice(0, 30)}`,
           author: fio,
           title: dishTitle,
           desc: desc,
