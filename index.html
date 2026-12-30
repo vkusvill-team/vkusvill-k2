@@ -187,13 +187,19 @@
     text-shadow: 0 4px 24px rgba(0, 0, 0, 0.85), 0 0 20px var(--gold-glow);
   }
 
-  /* 5 Номинаций */
+  /* 6 Номинаций (сетка 3x2 на широком экране) */
   .noms-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(3, 1fr);
     gap: 18px;
     margin-bottom: 56px;
     align-items: start;
+  }
+  @media (max-width: 900px) {
+    .noms-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .noms-grid { grid-template-columns: 1fr; }
   }
   .nom-card {
     background: var(--glass);
@@ -555,6 +561,7 @@
     { key: "Приз зрительских симпатий", icon: "❤️" },
     { key: "Киноман", icon: "🎬" },
     { key: "Меломан", icon: "🎵" },
+    { key: "Новогоднее чудо", icon: "🎰" },
     { key: "Организатор волшебства", icon: "🎅" }
   ];
 
@@ -723,7 +730,7 @@
     document.body.appendChild(s);
   };
 
-  // Отрисовка номинаций
+  // Отрисовка номинаций (сетка 3x2)
   let winnersMap = {};
   function renderNominations() {
     const grid = document.getElementById("noms-grid");
