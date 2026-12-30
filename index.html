@@ -9,7 +9,7 @@
     --gold: #f4c430;
     --gold-glow: rgba(244, 196, 48, 0.55);
     --ice: #90e0ef;
-    --glass: rgba(11, 22, 38, 0.74);
+    --glass: rgba(11, 22, 38, 0.72);
     --glass-border: rgba(255, 255, 255, 0.22);
     --text: #f8f9fa;
     --muted: #ced4da;
@@ -37,7 +37,6 @@
     z-index: 1;
     pointer-events: none;
   }
-
   /* Приветственная открытка при входе */
   #welcome-overlay {
     position: fixed;
@@ -93,7 +92,7 @@
   }
   .enter-btn:hover { transform: scale(1.03); box-shadow: 0 10px 30px rgba(244, 196, 48, 0.65); }
 
-  /* Шапка с навигацией вкладок и плеером */
+  /* Шапка с вкладками и плеером */
   header {
     position: sticky;
     top: 0;
@@ -104,8 +103,6 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 12px;
-    max-width: 1240px;
-    margin: 0 auto;
   }
   .nav-tabs {
     background: var(--glass);
@@ -114,7 +111,6 @@
     border-radius: 999px;
     padding: 5px;
     display: inline-flex;
-    align-items: center;
     gap: 6px;
     box-shadow: 0 4px 16px rgba(0,0,0,0.4);
   }
@@ -124,17 +120,12 @@
     color: var(--muted);
     font-weight: 700;
     font-size: 13.5px;
-    padding: 8px 18px;
+    padding: 8px 16px;
     border-radius: 999px;
     cursor: pointer;
-    transition: all 0.22s ease;
-    display: flex;
-    align-items: center;
-    gap: 6px;
+    transition: 0.2s;
   }
-  .tab-btn:hover {
-    color: #fff;
-  }
+  .tab-btn:hover { color: #fff; }
   .tab-btn.active {
     background: linear-gradient(135deg, #f4c430 0%, #e09f1f 100%);
     color: #111;
@@ -185,6 +176,9 @@
     margin: 0 auto;
     padding: 10px 20px 80px;
   }
+  .tab-section { display: none; }
+  .tab-section.active { display: block; }
+
   .hero-title {
     text-align: center;
     font-size: clamp(32px, 5vw, 54px);
@@ -193,25 +187,19 @@
     text-shadow: 0 4px 24px rgba(0, 0, 0, 0.85), 0 0 20px var(--gold-glow);
   }
 
-  .tab-panel {
-    display: none;
-    animation: fadeIn 0.35s ease;
-  }
-  .tab-panel.active {
-    display: block;
-  }
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  /* 5 Номинаций */
+  /* 6 Номинаций (сетка 3x2 на широком экране) */
   .noms-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(3, 1fr);
     gap: 18px;
     margin-bottom: 56px;
     align-items: start;
+  }
+  @media (max-width: 900px) {
+    .noms-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 580px) {
+    .noms-grid { grid-template-columns: 1fr; }
   }
   .nom-card {
     background: var(--glass);
@@ -250,7 +238,7 @@
     font-size: 13px;
   }
 
-  /* Разделители и крупные заголовки секций */
+  /* Разделители и крупные заголовки лент */
   .section-divider {
     height: 1px;
     background: linear-gradient(90deg, transparent, var(--gold), transparent);
@@ -286,7 +274,7 @@
   }
   .action-pill:hover { background: #36a15c; transform: translateY(-2px); }
 
-  /* Пустое состояние */
+  /* Пустое состояние ленты */
   .empty-banner {
     background: var(--glass);
     backdrop-filter: blur(12px);
@@ -356,65 +344,55 @@
   .recipe-content { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
   .recipe-author { font-size: 13px; color: var(--ice); font-weight: 700; }
   .recipe-title { font-size: 16px; color: var(--gold); font-weight: 800; line-height: 1.3; }
-  .recipe-desc { font-size: 13.5px; color: #f1f3f5; line-height: 1.45; white-space: pre-line; }
+  .recipe-desc { font-size: 13.5px; color: #f1f3f5; line-height: 1.45; }
 
   .like-btn {
     align-self: flex-start;
     margin-top: auto;
     background: rgba(255,255,255,0.1);
-    border: 1px solid rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.22);
     color: #fff;
-    padding: 6px 14px;
+    padding: 6px 13px;
     border-radius: 999px;
     font-size: 12.5px;
     font-weight: 700;
     cursor: pointer;
-    transition: transform 0.15s, background 0.2s;
+    transition: transform 0.15s, background 0.2s, border-color 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
   }
-  .like-btn:hover { transform: scale(1.05); }
-  .like-btn.liked { background: #e63946; border-color: #e63946; }
+  .like-btn:hover { transform: scale(1.05); border-color: rgba(255,255,255,0.45); }
+  .like-btn.liked { background: #e63946; border-color: #e63946; box-shadow: 0 4px 12px rgba(230, 57, 70, 0.45); }
 
-  /* Вкладка 2: Фотографии команды */
+  /* Вкладка 2: Коллаж и фотогалереи */
   .team-showcase {
-    background: linear-gradient(145deg, rgba(16, 32, 56, 0.78), rgba(8, 18, 32, 0.88));
-    backdrop-filter: blur(14px);
-    border: 2px solid rgba(244, 196, 48, 0.65);
-    border-radius: 28px;
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    border: 2px solid var(--gold);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6), 0 0 28px var(--gold-glow);
+    border-radius: 26px;
     padding: 18px;
-    box-shadow: 0 14px 42px rgba(0, 0, 0, 0.6), 0 0 32px rgba(244, 196, 48, 0.28);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-  }
-  .team-showcase:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.7), 0 0 42px rgba(244, 196, 48, 0.45);
-  }
-  .team-photo-frame {
-    position: relative;
-    border-radius: 20px;
-    overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    background: rgba(0, 0, 0, 0.35);
-    cursor: zoom-in;
-  }
-  .team-photo-frame img {
-    width: 100%;
-    height: auto;
-    display: block;
-    transition: transform 0.5s ease;
-  }
-  .team-showcase:hover .team-photo-frame img {
-    transform: scale(1.015);
-  }
-  .team-caption {
     text-align: center;
-    padding: 16px 12px 6px;
-    font-size: 16px;
-    font-weight: 700;
+    margin-bottom: 48px;
+  }
+  .team-showcase img {
+    width: 100%;
+    max-height: 680px;
+    object-fit: cover;
+    border-radius: 18px;
+    display: block;
+    cursor: zoom-in;
+    transition: transform 0.35s ease;
+  }
+  .team-showcase img:hover { transform: scale(1.01); }
+  .team-caption {
+    margin-top: 14px;
+    font-size: 15px;
     color: var(--gold);
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+    font-weight: 700;
   }
 
-  /* Сетка фотографий (Детские фото и Рабочие столы) */
   .photos-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -423,61 +401,42 @@
   .photo-card {
     background: var(--glass);
     backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 22px;
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
     overflow: hidden;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     display: flex;
     flex-direction: column;
-    transition: transform 0.25s ease, border-color 0.25s ease;
+    transition: transform 0.25s, border-color 0.25s;
   }
-  .photo-card:hover {
-    transform: translateY(-5px);
-    border-color: var(--gold);
-  }
-  .photo-card-img-wrap {
+  .photo-card:hover { transform: translateY(-4px); border-color: var(--gold); }
+  .photo-card img {
     width: 100%;
-    height: 250px;
-    overflow: hidden;
+    height: 240px;
+    object-fit: cover;
     background: rgba(255,255,255,0.06);
     cursor: zoom-in;
   }
-  .photo-card-img-wrap img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform 0.35s ease;
-  }
-  .photo-card:hover .photo-card-img-wrap img {
-    transform: scale(1.04);
-  }
-  .photo-card-footer {
+  .photo-card-body {
     padding: 14px 16px;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+    flex-direction: column;
+    gap: 8px;
     flex: 1;
   }
-  .photo-card-info {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .photo-card-name {
+  .photo-author {
     font-size: 15px;
     font-weight: 800;
     color: var(--gold);
   }
-  .photo-card-note {
-    font-size: 13px;
+  .photo-note {
+    font-size: 13.5px;
     color: var(--muted);
-    line-height: 1.35;
+    line-height: 1.4;
   }
 
-  /* Модальное окно просмотра фото на весь экран */
-  #lightbox-modal {
+  /* Модальное окно просмотра фото */
+  #lightbox {
     position: fixed;
     inset: 0;
     z-index: 1000;
@@ -486,38 +445,16 @@
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 24px;
+    padding: 20px;
     cursor: zoom-out;
   }
-  #lightbox-modal.open {
-    display: flex;
-  }
-  .lightbox-inner {
-    max-width: 92vw;
+  #lightbox.open { display: flex; }
+  #lightbox img {
+    max-width: 94vw;
     max-height: 90vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-    cursor: default;
-  }
-  .lightbox-inner img {
-    max-width: 100%;
-    max-height: 80vh;
     border-radius: 18px;
     border: 2px solid var(--gold);
-    box-shadow: 0 12px 40px rgba(0,0,0,0.8);
-    object-fit: contain;
-  }
-  .lightbox-caption {
-    color: #fff;
-    font-size: 16px;
-    font-weight: 700;
-    text-align: center;
-    background: rgba(11, 22, 38, 0.85);
-    padding: 8px 18px;
-    border-radius: 999px;
-    border: 1px solid rgba(244, 196, 48, 0.4);
+    box-shadow: 0 0 40px rgba(0,0,0,0.8);
   }
 </style>
 </head>
@@ -538,9 +475,9 @@
 </div>
 
 <header>
-  <nav class="nav-tabs" aria-label="Разделы сайта">
-    <button class="tab-btn active" data-tab="main-tab">🎄 Главная</button>
-    <button class="tab-btn" data-tab="photos-tab">📸 Фотографии команды</button>
+  <nav class="nav-tabs">
+    <button class="tab-btn active" data-tab="tab-main">🎄 Главная</button>
+    <button class="tab-btn" data-tab="tab-photos">📸 Фотографии команды</button>
   </nav>
 
   <div class="player-pill">
@@ -552,10 +489,10 @@
 <audio id="bg-audio" preload="auto"></audio>
 
 <main>
-  <h1 class="hero-title">С наступающим 2027 годом!</h1>
+  <!-- ВКЛАДКА 1: ГЛАВНАЯ -->
+  <section id="tab-main" class="tab-section active">
+    <h1 class="hero-title">С наступающим 2027 годом!</h1>
 
-  <!-- ВКЛАДКА 1: ИТОГИ + ПОЖЕЛАНИЯ + РЕЦЕПТЫ -->
-  <section id="main-tab" class="tab-panel active">
     <div class="noms-grid" id="noms-grid"></div>
 
     <div class="section-divider"></div>
@@ -580,14 +517,12 @@
   </section>
 
   <!-- ВКЛАДКА 2: ФОТОГРАФИИ КОМАНДЫ -->
-  <section id="photos-tab" class="tab-panel">
+  <section id="tab-photos" class="tab-section">
     <div class="section-header">
       <h2>🎄 Наша команда</h2>
     </div>
-    <div class="team-showcase">
-      <div class="team-photo-frame" onclick="openLightbox(this.querySelector('img').src, 'Наша команда ВкусВилл К2')">
-        <img src="team.jpg" onerror="if(!this.dataset.tried){this.dataset.tried=1;this.src='team.png';}" alt="Наша команда ВкусВилл К2">
-      </div>
+    <div class="team-showcase" id="team-showcase-block">
+      <img src="team.jpg" onerror="if(!this.dataset.triedPng){this.dataset.triedPng='1';this.src='team.png';}else{document.getElementById('team-showcase-block').style.display='none';}" onclick="openLightbox(this.src)" alt="Наша команда ВкусВилл К2">
       <div class="team-caption">✨ Вместе создаём новогоднее чудо и встречаем 2027 год! (Нажмите на фото, чтобы открыть крупнее) ✨</div>
     </div>
 
@@ -595,9 +530,9 @@
 
     <div class="section-header">
       <h2>👶 Детские фотографии</h2>
-      <a class="action-pill" style="background:#7b2cbf;box-shadow:0 4px 16px rgba(123,44,191,0.5);" href="https://docs.google.com/forms/d/e/1FAIpQLSd_tcT0ROevzP2DDe-CkblIROSGXN542asgj128OvrU3Gmeyg/viewform?usp=dialog" target="_blank">📸 Добавить детское фото</a>
+      <a class="action-pill" style="background:#0077b6;" href="https://docs.google.com/forms/d/e/1FAIpQLSd_tcT0ROevzP2DDe-CkblIROSGXN542asgj128OvrU3Gmeyg/viewform?usp=dialog" target="_blank">📸 Добавить детское фото</a>
     </div>
-    <div id="childhood-container">
+    <div id="kids-container">
       <div class="empty-banner">👶 Пока здесь нет детских фотографий. Нажмите кнопку <strong>«📸 Добавить детское фото»</strong>, чтобы поделиться первым снимком!</div>
     </div>
 
@@ -605,7 +540,7 @@
 
     <div class="section-header">
       <h2>🎄 Новогоднее оформление рабочих столов</h2>
-      <a class="action-pill" style="background:#d97706;box-shadow:0 4px 16px rgba(217,119,6,0.5);" href="https://docs.google.com/forms/d/e/1FAIpQLSfAmUZtboBBmyxt0fxav96qemKBNq4WcSAmHk8IfTc94PhTHg/viewform?usp=dialog" target="_blank">📸 Показать свой рабочий стол</a>
+      <a class="action-pill" href="https://docs.google.com/forms/d/e/1FAIpQLSfAmUZtboBBmyxt0fxav96qemKBNq4WcSAmHk8IfTc94PhTHg/viewform?usp=dialog" target="_blank">📸 Показать свой рабочий стол</a>
     </div>
     <div id="desks-container">
       <div class="empty-banner">🎄 Пока здесь нет фотографий рабочих столов. Нажмите кнопку <strong>«📸 Показать свой рабочий стол»</strong>, чтобы поделиться праздничной атмосферой!</div>
@@ -613,28 +548,21 @@
   </section>
 </main>
 
-<!-- Модальное окно для увеличения фото -->
-<div id="lightbox-modal" onclick="closeLightbox(event)">
-  <div class="lightbox-inner">
-    <img id="lightbox-img" src="" alt="Просмотр фото">
-    <div class="lightbox-caption" id="lightbox-caption"></div>
-  </div>
+<div id="lightbox" onclick="this.classList.remove('open')">
+  <img id="lightbox-img" src="" alt="Просмотр фото">
 </div>
 
 <script>
   const SHEET_ID = "1nNgKGLvxVrVU9u4OThF4udMo39xD589CvdTwCskOsZM";
-  const LIKES_API_URL = "https://script.google.com/macros/s/AKfycbxKihvoT5djGZpNylPYMmJWxioFyVffz5yRcO_T47FtVKnMMvBfyYcG8E0rj2cV_-OD0w/exec";
-
-  // Названия листов в Google Таблице для новых фотоальбомов
-  const CHILDHOOD_SHEET_NAME = "Детские фото";
-  const DESKS_SHEET_NAME = "Рабочие столы";
+  const LIKES_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxKihvoT5djGZpNylPYMmJWxioFyVffz5yRcO_T47FtVKnMMvBfyYcG8E0rj2cV_-OD0w/exec";
 
   const NOMINATIONS = [
     { key: "Хранитель новогоднего духа", icon: "👑" },
     { key: "Приз зрительских симпатий", icon: "❤️" },
     { key: "Киноман", icon: "🎬" },
     { key: "Меломан", icon: "🎵" },
-    { key: "Новогоднее чудо", icon: "🎰" }
+    { key: "Новогоднее чудо", icon: "🎰" },
+    { key: "Организатор волшебства", icon: "🪄" }
   ];
 
   const PLAYLIST = [
@@ -648,34 +576,21 @@
   // Переключение вкладок
   document.querySelectorAll(".tab-btn").forEach(btn => {
     btn.addEventListener("click", () => {
-      const targetId = btn.getAttribute("data-tab");
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-section").forEach(s => s.classList.remove("active"));
       btn.classList.add("active");
-      document.getElementById(targetId).classList.add("active");
+      document.getElementById(btn.dataset.tab).classList.add("active");
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   });
 
-  // Модальное окно просмотра фото
-  window.openLightbox = function(src, caption) {
-    const modal = document.getElementById("lightbox-modal");
+  // Лайтбокс для просмотра фото
+  window.openLightbox = function(src) {
+    if (!src) return;
     document.getElementById("lightbox-img").src = src;
-    document.getElementById("lightbox-caption").textContent = caption || "";
-    modal.classList.add("open");
+    document.getElementById("lightbox").classList.add("open");
   };
 
-  window.closeLightbox = function(e) {
-    if (!e || e.target.id === "lightbox-modal") {
-      document.getElementById("lightbox-modal").classList.remove("open");
-    }
-  };
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeLightbox();
-  });
-
-  // Музыкальный плеер
   let currentTrack = 0;
   let isPlaying = false;
   const audio = document.getElementById("bg-audio");
@@ -718,6 +633,71 @@
 
   document.getElementById("music-next").onclick = () => playTrack(currentTrack + 1);
 
+  // Система общих лайков через Google Apps Script
+  let globalCounts = {};
+  let userLikedIds = JSON.parse(localStorage.getItem("vv_liked_2027")) || [];
+
+  function makeItemId(prefix, author, text) {
+    const clean = (author + "_" + text).toLowerCase().replace(/[^a-zа-яё0-9]/gi, "").slice(0, 48);
+    return prefix + "_" + clean;
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function escapeAttr(str) {
+    return String(str || "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+  }
+
+  function refreshAllViews() {
+    renderWishes();
+    renderRecipes();
+    renderKids();
+    renderDesks();
+  }
+
+  window.handleLikesCallback = function(res) {
+    if (res && res.counts) {
+      globalCounts = res.counts;
+      refreshAllViews();
+    }
+  };
+
+  function fetchLikes() {
+    const old = document.getElementById("jsonp-likes-req");
+    if (old) old.remove();
+    const s = document.createElement("script");
+    s.id = "jsonp-likes-req";
+    s.src = `${LIKES_SCRIPT_URL}?action=get&callback=handleLikesCallback&t=${Date.now()}`;
+    document.body.appendChild(s);
+  }
+
+  window.toggleLike = function(id, label) {
+    const idx = userLikedIds.indexOf(id);
+    let delta = 0;
+    if (idx === -1) {
+      userLikedIds.push(id);
+      delta = 1;
+    } else {
+      userLikedIds.splice(idx, 1);
+      delta = -1;
+    }
+    localStorage.setItem("vv_liked_2027", JSON.stringify(userLikedIds));
+
+    globalCounts[id] = Math.max(0, (globalCounts[id] || 0) + delta);
+    refreshAllViews();
+
+    const s = document.createElement("script");
+    s.src = `${LIKES_SCRIPT_URL}?action=vote&id=${encodeURIComponent(id)}&delta=${delta}&label=${encodeURIComponent(label)}&callback=handleLikesCallback&t=${Date.now()}`;
+    s.onload = () => s.remove();
+    document.body.appendChild(s);
+  };
+
   // Отрисовка номинаций (столбиком)
   let winnersMap = {};
   function renderNominations() {
@@ -725,96 +705,19 @@
     grid.innerHTML = NOMINATIONS.map(n => {
       const list = winnersMap[n.key.toLowerCase()] || [];
       const contentHtml = list.length
-        ? `<div class="winners-stack">${list.map(person => `<div class="nom-winner">🏆 ${person}</div>`).join("")}</div>`
+        ? `<div class="winners-stack">${list.map(person => `<div class="nom-winner">🏆 ${escapeHtml(person)}</div>`).join("")}</div>`
         : `<div class="nom-pending">⏳ Итоги подведём 30 декабря</div>`;
 
       return `
         <div class="nom-card">
           <div class="nom-icon">${n.icon}</div>
-          <h3>${n.key}</h3>
+          <h3>${escapeHtml(n.key)}</h3>
           ${contentHtml}
         </div>
       `;
     }).join("");
   }
   renderNominations();
-
-  // Устойчивый ключ для привязки лайков к карточке
-  function makeItemKey(prefix, author, text) {
-    const raw = (author + "_" + text.slice(0, 32)).toLowerCase().replace(/[^a-zа-яё0-9]/gi, "");
-    return prefix + "_" + (raw || "item");
-  }
-
-  function escapeAttr(str) {
-    return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  }
-
-  // Управление общими лайками
-  let sharedCounts = {};
-  let likedItems = JSON.parse(localStorage.getItem("vv_liked_shared_2027")) || [];
-
-  function updateLikeButtonsUI() {
-    document.querySelectorAll(".like-btn[data-like-id]").forEach(btn => {
-      const id = btn.getAttribute("data-like-id");
-      const kind = btn.getAttribute("data-like-kind");
-      const liked = likedItems.includes(id);
-      const count = sharedCounts[id] || 0;
-      btn.classList.toggle("liked", liked);
-      if (kind === "recipe") {
-        btn.textContent = `${liked ? "❤️ Вкусно!" : "🤍 Вкусно!"} ${count}`;
-      } else {
-        btn.textContent = `${liked ? "❤️" : "🤍"} ${count}`;
-      }
-    });
-  }
-
-  window.handleLikesCallback = function(res) {
-    if (res && res.status === "ok" && res.counts) {
-      sharedCounts = res.counts;
-      updateLikeButtonsUI();
-    }
-  };
-
-  function fetchSharedLikes() {
-    const old = document.getElementById("likes-jsonp-fetch");
-    if (old) old.remove();
-    const s = document.createElement("script");
-    s.id = "likes-jsonp-fetch";
-    s.src = `${LIKES_API_URL}?action=get&callback=handleLikesCallback&_=${Date.now()}`;
-    document.body.appendChild(s);
-  }
-
-  window.toggleSharedLike = function(btn) {
-    const id = btn.getAttribute("data-like-id");
-    const label = btn.getAttribute("data-like-label") || "";
-    const idx = likedItems.indexOf(id);
-    let delta = 0;
-
-    if (idx === -1) {
-      likedItems.push(id);
-      delta = 1;
-    } else {
-      likedItems.splice(idx, 1);
-      delta = -1;
-    }
-
-    localStorage.setItem("vv_liked_shared_2027", JSON.stringify(likedItems));
-    sharedCounts[id] = Math.max(0, (sharedCounts[id] || 0) + delta);
-    updateLikeButtonsUI();
-
-    const s = document.createElement("script");
-    const params = new URLSearchParams({
-      action: "vote",
-      id: id,
-      delta: String(delta),
-      label: label,
-      callback: "handleLikesCallback",
-      _: String(Date.now())
-    });
-    s.src = `${LIKES_API_URL}?${params.toString()}`;
-    s.onload = () => s.remove();
-    document.body.appendChild(s);
-  };
 
   // Отрисовка пожеланий
   let wishesList = [];
@@ -826,18 +729,13 @@
     }
     const items = wishesList.length < 4 ? [...wishesList, ...wishesList, ...wishesList] : wishesList;
     const html = items.map(w => {
-      const liked = likedItems.includes(w.id);
-      const count = sharedCounts[w.id] || 0;
-      const label = `Пожелание: ${w.author} — ${w.text.slice(0, 40)}`;
+      const liked = userLikedIds.includes(w.id);
+      const count = globalCounts[w.id] || 0;
       return `
         <div class="wish-card">
-          <div class="wish-author">✨ ${w.author}</div>
-          <div class="wish-body">${w.text}</div>
-          <button class="like-btn ${liked ? 'liked' : ''}"
-                  data-like-id="${escapeAttr(w.id)}"
-                  data-like-kind="wish"
-                  data-like-label="${escapeAttr(label)}"
-                  onclick="toggleSharedLike(this)">
+          <div class="wish-author">✨ ${escapeHtml(w.author)}</div>
+          <div class="wish-body">${escapeHtml(w.text)}</div>
+          <button class="like-btn ${liked ? 'liked' : ''}" onclick="toggleLike('${w.id}', '${escapeAttr(w.label)}')">
             ${liked ? '❤️' : '🤍'} ${count}
           </button>
         </div>
@@ -866,23 +764,18 @@
     }
     const items = recipesList.length < 4 ? [...recipesList, ...recipesList, ...recipesList] : recipesList;
     const html = items.map(r => {
-      const liked = likedItems.includes(r.id);
-      const count = sharedCounts[r.id] || 0;
-      const titleHtml = r.title ? `<div class="recipe-title">🍽️ ${r.title}</div>` : "";
-      const label = `Рецепт: ${r.author}${r.title ? ' — ' + r.title : ''}`;
+      const liked = userLikedIds.includes(r.id);
+      const count = globalCounts[r.id] || 0;
+      const titleHtml = r.title ? `<div class="recipe-title">🍽️ ${escapeHtml(r.title)}</div>` : "";
       return `
         <div class="recipe-card">
-          <img class="recipe-img" src="${r.img}" onerror="this.src='bg.webp'" alt="Блюдо" style="cursor:zoom-in" onclick="openLightbox('${escapeAttr(r.img)}', '${escapeAttr((r.title ? r.title + ' · ' : '') + r.author)}')">
+          <img class="recipe-img" src="${r.img}" onerror="this.src='bg.webp'" alt="Блюдо">
           <div class="recipe-content">
-            <div class="recipe-author">👨‍🍳 ${r.author}</div>
+            <div class="recipe-author">👨‍🍳 ${escapeHtml(r.author)}</div>
             ${titleHtml}
-            <div class="recipe-desc">${r.desc}</div>
-            <button class="like-btn ${liked ? 'liked' : ''}"
-                    data-like-id="${escapeAttr(r.id)}"
-                    data-like-kind="recipe"
-                    data-like-label="${escapeAttr(label)}"
-                    onclick="toggleSharedLike(this)">
-              ${liked ? '❤️ Вкусно!' : '🤍 Вкусно!'} ${count}
+            <div class="recipe-desc">${escapeHtml(r.desc)}</div>
+            <button class="like-btn ${liked ? 'liked' : ''}" onclick="toggleLike('${r.id}', '${escapeAttr(r.label)}')">
+              ${liked ? '❤️' : '🤍'} Вкусно! ${count}
             </button>
           </div>
         </div>
@@ -891,35 +784,25 @@
     container.innerHTML = `<div class="marquee-wrap"><div class="marquee-track">${html}${html}</div></div>`;
   }
 
-  // Универсальная отрисовка сетки фотоальбома (Детские фото / Рабочие столы)
-  function renderPhotoGallery(containerId, list, emptyText, categoryTag) {
-    const container = document.getElementById(containerId);
-    if (!list.length) {
-      container.innerHTML = `<div class="empty-banner">${emptyText}</div>`;
+  // Отрисовка детских фото
+  let kidsList = [];
+  function renderKids() {
+    const container = document.getElementById("kids-container");
+    if (!kidsList.length) {
+      container.innerHTML = `<div class="empty-banner">👶 Пока здесь нет детских фотографий. Нажмите кнопку <strong>«📸 Добавить детское фото»</strong>, чтобы поделиться первым снимком!</div>`;
       return;
     }
-    const html = list.map(item => {
-      const liked = likedItems.includes(item.id);
-      const count = sharedCounts[item.id] || 0;
-      const label = `${categoryTag}: ${item.author}`;
-      const noteHtml = item.note ? `<div class="photo-card-note">${item.note}</div>` : "";
-      const caption = item.note ? `${item.author} — ${item.note}` : item.author;
+    const html = kidsList.map(item => {
+      const liked = userLikedIds.includes(item.id);
+      const count = globalCounts[item.id] || 0;
+      const noteHtml = item.note ? `<div class="photo-note">${escapeHtml(item.note)}</div>` : "";
       return `
         <div class="photo-card">
-          <div class="photo-card-img-wrap" onclick="openLightbox('${escapeAttr(item.img)}', '${escapeAttr(caption)}')">
-            <img src="${item.img}" onerror="this.src='bg.webp'" alt="${escapeAttr(item.author)}">
-          </div>
-          <div class="photo-card-footer">
-            <div class="photo-card-info">
-              <div class="photo-card-name">${item.author}</div>
-              ${noteHtml}
-            </div>
-            <button class="like-btn ${liked ? 'liked' : ''}"
-                    style="margin-top:0"
-                    data-like-id="${escapeAttr(item.id)}"
-                    data-like-kind="photo"
-                    data-like-label="${escapeAttr(label)}"
-                    onclick="toggleSharedLike(this)">
+          <img src="${item.img}" onerror="this.src='bg.webp'" onclick="openLightbox(this.src)" alt="${escapeHtml(item.author)}">
+          <div class="photo-card-body">
+            <div class="photo-author">👶 ${escapeHtml(item.author)}</div>
+            ${noteHtml}
+            <button class="like-btn ${liked ? 'liked' : ''}" onclick="toggleLike('${item.id}', '${escapeAttr(item.label)}')">
               ${liked ? '❤️' : '🤍'} ${count}
             </button>
           </div>
@@ -929,38 +812,32 @@
     container.innerHTML = `<div class="photos-grid">${html}</div>`;
   }
 
-  let childhoodList = [];
+  // Отрисовка рабочих столов
   let desksList = [];
-
-  function parsePhotoRows(res, prefix) {
-    if (!res || !res.table || !res.table.rows) return [];
-    const parsed = [];
-    res.table.rows.forEach((r, idx) => {
-      const c = r.c || [];
-      const fio = c[1] && c[1].v ? String(c[1].v).trim() : "";
-      const col2 = c[2] && c[2].v ? String(c[2].v).trim() : "";
-      const col3 = c[3] && c[3].v ? String(c[3].v).trim() : "";
-
-      let rawPhoto = "";
-      let note = "";
-      if (col2.startsWith("http")) {
-        rawPhoto = col2;
-        note = col3;
-      } else if (col3.startsWith("http")) {
-        note = col2;
-        rawPhoto = col3;
-      }
-
-      if (fio && rawPhoto && fio.toLowerCase() !== "фио" && fio.toLowerCase() !== "напиши свое фио") {
-        parsed.push({
-          id: makeItemKey(prefix, fio, rawPhoto.slice(-16) + idx),
-          author: fio,
-          note: note,
-          img: formatDriveImg(rawPhoto)
-        });
-      }
-    });
-    return parsed;
+  function renderDesks() {
+    const container = document.getElementById("desks-container");
+    if (!desksList.length) {
+      container.innerHTML = `<div class="empty-banner">🎄 Пока здесь нет фотографий рабочих столов. Нажмите кнопку <strong>«📸 Показать свой рабочий стол»</strong>, чтобы поделиться праздничной атмосферой!</div>`;
+      return;
+    }
+    const html = desksList.map(item => {
+      const liked = userLikedIds.includes(item.id);
+      const count = globalCounts[item.id] || 0;
+      const noteHtml = item.note ? `<div class="photo-note">${escapeHtml(item.note)}</div>` : "";
+      return `
+        <div class="photo-card">
+          <img src="${item.img}" onerror="this.src='bg.webp'" onclick="openLightbox(this.src)" alt="${escapeHtml(item.author)}">
+          <div class="photo-card-body">
+            <div class="photo-author">🎄 ${escapeHtml(item.author)}</div>
+            ${noteHtml}
+            <button class="like-btn ${liked ? 'liked' : ''}" onclick="toggleLike('${item.id}', '${escapeAttr(item.label)}')">
+              ${liked ? '❤️' : '🤍'} ${count}
+            </button>
+          </div>
+        </div>
+      `;
+    }).join("");
+    container.innerHTML = `<div class="photos-grid">${html}</div>`;
   }
 
   // Обработчики ответов Google Таблицы
@@ -973,7 +850,8 @@
       const txt = c[2] && c[2].v ? String(c[2].v).trim() : "";
       if (fio && txt && fio.toLowerCase() !== "напиши свое фио") {
         parsed.push({
-          id: makeItemKey("wish", fio, txt),
+          id: makeItemId("wish", fio, txt),
+          label: `Пожелание: ${fio} (${txt.slice(0, 35)}...)`,
           author: fio,
           text: txt
         });
@@ -981,7 +859,6 @@
     });
     wishesList = parsed.reverse();
     renderWishes();
-    updateLikeButtonsUI();
   };
 
   window.handleRecipesSheet = function(res) {
@@ -994,8 +871,10 @@
       const rawPhoto = c[3] && c[3].v ? String(c[3].v).trim() : "";
       const dishTitle = c[4] && c[4].v ? String(c[4].v).trim() : "";
       if (fio && desc && fio.toLowerCase() !== "напиши свое фио") {
+        const keySource = dishTitle || desc;
         parsed.push({
-          id: makeItemKey("rec", fio, dishTitle || desc),
+          id: makeItemId("rec", fio, keySource),
+          label: `Рецепт: ${fio} — ${dishTitle || desc.slice(0, 30)}`,
           author: fio,
           title: dishTitle,
           desc: desc,
@@ -1005,7 +884,46 @@
     });
     recipesList = parsed.reverse();
     renderRecipes();
-    updateLikeButtonsUI();
+  };
+
+  function parsePhotoRows(res, prefix, categoryName) {
+    if (!res || !res.table || !res.table.rows) return [];
+    const parsed = [];
+    res.table.rows.forEach((r, idx) => {
+      const c = r.c || [];
+      const fio = c[1] && c[1].v ? String(c[1].v).trim() : "";
+      let photoUrl = "";
+      let note = "";
+      for (let j = 2; j < c.length; j++) {
+        const val = c[j] && c[j].v ? String(c[j].v).trim() : "";
+        if (!val) continue;
+        if (!photoUrl && (val.includes("drive.google.com") || val.startsWith("http"))) {
+          photoUrl = val;
+        } else if (!note) {
+          note = val;
+        }
+      }
+      if (fio && photoUrl && !fio.toLowerCase().includes("фио")) {
+        parsed.push({
+          id: makeItemId(prefix, fio, photoUrl.slice(-16) + idx),
+          label: `${categoryName}: ${fio}`,
+          author: fio,
+          note: note,
+          img: formatDriveImg(photoUrl)
+        });
+      }
+    });
+    return parsed.reverse();
+  }
+
+  window.handleKidsSheet = function(res) {
+    kidsList = parsePhotoRows(res, "kid", "Детское фото");
+    renderKids();
+  };
+
+  window.handleDesksSheet = function(res) {
+    desksList = parsePhotoRows(res, "desk", "Рабочий стол");
+    renderDesks();
   };
 
   window.handleResultsSheet = function(res) {
@@ -1025,47 +943,24 @@
     renderNominations();
   };
 
-  window.handleChildhoodSheet = function(res) {
-    childhoodList = parsePhotoRows(res, "kid");
-    renderPhotoGallery(
-      "childhood-container",
-      childhoodList,
-      "👶 Пока здесь нет детских фотографий. Нажмите кнопку <strong>«📸 Добавить детское фото»</strong>, чтобы поделиться первым снимком!",
-      "Детское фото"
-    );
-    updateLikeButtonsUI();
-  };
-
-  window.handleDesksSheet = function(res) {
-    desksList = parsePhotoRows(res, "desk");
-    renderPhotoGallery(
-      "desks-container",
-      desksList,
-      "🎄 Пока здесь нет фотографий рабочих столов. Нажмите кнопку <strong>«📸 Показать свой рабочий стол»</strong>, чтобы поделиться праздничной атмосферой!",
-      "Рабочий стол"
-    );
-    updateLikeButtonsUI();
-  };
-
   function loadGoogleSheets() {
     const sheets = [
-      { name: "Ответы на форму (1)", handler: "handleWishesSheet" },
-      { name: "Ответы на форму (2)", handler: "handleRecipesSheet" },
-      { name: "Итоги", handler: "handleResultsSheet" },
-      { name: CHILDHOOD_SHEET_NAME, handler: "handleChildhoodSheet" },
-      { name: DESKS_SHEET_NAME, handler: "handleDesksSheet" }
+      { name: "Ответы на форму (1)", cb: "handleWishesSheet" },
+      { name: "Ответы на форму (2)", cb: "handleRecipesSheet" },
+      { name: "Детские фото", cb: "handleKidsSheet" },
+      { name: "Рабочие столы", cb: "handleDesksSheet" },
+      { name: "Итоги", cb: "handleResultsSheet" }
     ];
-
-    sheets.forEach(item => {
+    sheets.forEach(sh => {
       const s = document.createElement("script");
-      s.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?sheet=${encodeURIComponent(item.name)}&tqx=responseHandler:${item.handler}`;
+      s.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?sheet=${encodeURIComponent(sh.name)}&tqx=responseHandler:${sh.cb}`;
       document.body.appendChild(s);
     });
   }
 
   loadGoogleSheets();
-  fetchSharedLikes();
-  setInterval(fetchSharedLikes, 15000);
+  fetchLikes();
+  setInterval(fetchLikes, 15000);
 </script>
 </body>
 </html>
