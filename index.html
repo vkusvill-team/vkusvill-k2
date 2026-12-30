@@ -626,13 +626,20 @@
 
   document.getElementById("music-next").onclick = () => playTrack(currentTrack + 1);
 
-  // Система общих лайков через Google Apps Script
+  // Система общих лайков (напрямую из листа "Лайки" + запись через Apps Script)
   let globalCounts = {};
   let userLikedIds = JSON.parse(localStorage.getItem("vv_liked_2027")) || [];
 
   function makeItemId(prefix, author, text) {
     const clean = (author + "_" + text).toLowerCase().replace(/[^a-zа-яё0-9]/gi, "").slice(0, 48);
     return prefix + "_" + clean;
+  }
+
+  function getCountForId(id) {
+    if (Object.prototype.hasOwnProperty.call(globalCounts, id)) return globalCounts[id];
+    const alt = id.replace(/ё/g, "е");
+    if (Object.prototype.hasOwnProperty.call(globalCounts, alt)) return globalCounts[alt];
+    return 0;
   }
 
   function escapeHtml(str) {
@@ -654,6 +661,22 @@
     renderDesks();
   }
 
+  // Чтение актуальных лайков напрямую из Google Таблицы (лист "Лайки")
+  window.handleLikesSheet = function(res) {
+    if (!res || !res.table || !res.table.rows) return;
+    const map = {};
+    res.table.rows.forEach(r => {
+      const c = r.c || [];
+      const rowId = c[0] && c[0].v ? String(c[0].v).trim() : "";
+      const val = c[1] && c[1].v !== null && c[1].v !== undefined ? parseInt(c[1].v, 10) : 0;
+      if (rowId && rowId.toLowerCase() !== "id") {
+        map[rowId] = isNaN(val) ? 0 : val;
+      }
+    });
+    globalCounts = map;
+    refreshAllViews();
+  };
+
   window.handleLikesCallback = function(res) {
     if (res && res.counts) {
       globalCounts = res.counts;
@@ -662,11 +685,11 @@
   };
 
   function fetchLikes() {
-    const old = document.getElementById("jsonp-likes-req");
+    const old = document.getElementById("jsonp-likes-sheet-req");
     if (old) old.remove();
     const s = document.createElement("script");
-    s.id = "jsonp-likes-req";
-    s.src = `${LIKES_SCRIPT_URL}?action=get&callback=handleLikesCallback&t=${Date.now()}`;
+    s.id = "jsonp-likes-sheet-req";
+    s.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?sheet=${encodeURIComponent("Лайки")}&tqx=responseHandler:handleLikesSheet&t=${Date.now()}`;
     document.body.appendChild(s);
   }
 
@@ -682,7 +705,7 @@
     }
     localStorage.setItem("vv_liked_2027", JSON.stringify(userLikedIds));
 
-    globalCounts[id] = Math.max(0, (globalCounts[id] || 0) + delta);
+    globalCounts[id] = Math.max(0, getCountForId(id) + delta);
     refreshAllViews();
 
     const s = document.createElement("script");
@@ -723,7 +746,7 @@
     const items = wishesList.length < 4 ? [...wishesList, ...wishesList, ...wishesList] : wishesList;
     const html = items.map(w => {
       const liked = userLikedIds.includes(w.id);
-      const count = globalCounts[w.id] || 0;
+      const count = getCountForId(w.id);
       return `
         <div class="wish-card">
           <div class="wish-author">✨ ${escapeHtml(w.author)}</div>
@@ -758,7 +781,7 @@
     const items = recipesList.length < 4 ? [...recipesList, ...recipesList, ...recipesList] : recipesList;
     const html = items.map(r => {
       const liked = userLikedIds.includes(r.id);
-      const count = globalCounts[r.id] || 0;
+      const count = getCountForId(r.id);
       const titleHtml = r.title ? `<div class="recipe-title">🍽️ ${escapeHtml(r.title)}</div>` : "";
       return `
         <div class="recipe-card">
@@ -787,7 +810,7 @@
     }
     const html = kidsList.map(item => {
       const liked = userLikedIds.includes(item.id);
-      const count = globalCounts[item.id] || 0;
+      const count = getCountForId(item.id);
       const noteHtml = item.note ? `<div class="photo-note">${escapeHtml(item.note)}</div>` : "";
       return `
         <div class="photo-card">
@@ -815,7 +838,7 @@
     }
     const html = desksList.map(item => {
       const liked = userLikedIds.includes(item.id);
-      const count = globalCounts[item.id] || 0;
+      const count = getCountForId(item.id);
       const noteHtml = item.note ? `<div class="photo-note">${escapeHtml(item.note)}</div>` : "";
       return `
         <div class="photo-card">
